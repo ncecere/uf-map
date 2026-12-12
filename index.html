@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>UF Campus Map · Gainesville</title>
+  </head>
+  <body>
+    <canvas id="map" aria-label="Interactive 3D map of the University of Florida"></canvas>
+    <div id="extras"></div>
+    <div id="labels"></div>
+    <button class="card" id="back" hidden></button>
+    <div class="card" id="trip" hidden>
+      <span></span><button id="useLocation" hidden>My location</button><button aria-label="Cancel directions">×</button>
+    </div>
+    <canvas class="card" id="inset" aria-label="Campus overview. Click to pan." hidden></canvas>
+    <header>
+      <div class="card brand">
+        <img src="/uf-logo.png" width="272" height="50" alt="University of Florida" />
+      </div>
+      <div class="card search">
+        <i data-lucide="search"></i
+        ><input type="search" placeholder="Search campus map" aria-label="Search campus" /><kbd>/</kbd>
+      </div>
+      <div class="card" id="results" hidden></div>
+    </header>
+    <div id="tools">
+      <button class="card" id="sound" aria-label="Campus sound" aria-pressed="true">
+        <i data-lucide="volume-2"></i><i data-lucide="volume-x"></i>
+      </button>
+      <button class="card" id="clock" aria-label="Time of day" aria-expanded="false">
+        <i data-lucide="sun"></i><i data-lucide="moon"></i><time></time>
+      </button>
+      <button class="card" id="layers"><i data-lucide="layers"></i>Layers</button>
+    </div>
+    <div class="card" id="timePanel" hidden>
+      <div><b>Time of day</b><output></output></div>
+      <input id="hour" aria-label="Time of day in minutes" type="range" min="0" max="1439" />
+      <div class="presets">
+        <button data-time="6.5">Dawn</button><button data-time="12">Noon</button
+        ><button data-time="18.4">Sunset</button><button data-time="22">Night</button>
+      </div>
+      <div>
+        <button id="play"></button
+        ><select aria-label="Day cycle speed" id="speed">
+          <option value="1">24 min / day</option>
+          <option value="4" selected>6 min / day</option>
+          <option value="24">1 min / day</option>
+        </select>
+      </div>
+      <label>Gainesville time<input type="checkbox" id="realtime" /></label>
+    </div>
+    <div class="card" id="options" hidden>
+      <label>Volume<input id="volume" type="range" min="0" max="100" value="50" /></label>
+      <label>Landmark labels<input type="checkbox" checked id="names" /></label
+      ><label>Trees<input type="checkbox" checked id="trees" /></label
+      ><label>Campus activity<input type="checkbox" checked id="activity" /></label>
+      <label>Minimap<input type="checkbox" id="mini" /></label>
+      <label>Game day<input type="checkbox" id="game" /></label>
+      <button id="locate">Find my location</button><button id="overview">Campus overview</button
+      ><button id="share">Share view</button><button id="passport">Campus passport</button>
+    </div>
+    <div id="navigation">
+      <button class="card" id="north" aria-label="Face north" title="Face north">
+        <span>N</span>
+        <div id="needle"></div>
+      </button>
+      <button class="card" id="plan" title="North-up overhead view" aria-label="North-up overhead view">
+        2D
+      </button>
+      <div class="card group">
+        <button id="plus" aria-label="Zoom in"><i data-lucide="plus"></i></button
+        ><button id="minus" aria-label="Zoom out"><i data-lucide="minus"></i></button>
+      </div>
+      <button class="card" id="home" title="Reset view" aria-label="Reset view">
+        <i data-lucide="scan"></i>
+      </button>
+    </div>
+    <nav class="card">
+      <button id="places"><i data-lucide="map-pin"></i>Landmarks</button
+      ><button id="saved"><i data-lucide="bookmark"></i>Saved</button
+      ><button id="tour"><i data-lucide="circle-play"></i>Campus tour</button>
+    </nav>
+    <section class="card" hidden></section>
+    <footer>
+      <div id="scale"></div>
+      Unofficial · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> ·
+      <a href="https://campusmap.ufl.edu/">Official UF map</a>
+    </footer>
+    <div id="loading">Building campus…</div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

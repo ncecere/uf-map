@@ -1,0 +1,1102 @@
+{
+  "landmarks": [
+    {
+      "key": "ben-hill-griffin-stadium",
+      "title": "Ben Hill Griffin Stadium - \"The Swamp\"",
+      "match": [
+        "Ben Hill Griffin Stadium",
+        "Steve Spurrier-Florida Field"
+      ],
+      "x": 2492.1,
+      "y": 503.9,
+      "blurb": "Home of Gator football since 1930 and the largest stadium in Florida, with an official capacity of 88,548. Only Gators get out alive."
+    },
+    {
+      "key": "century-tower",
+      "title": "Century Tower",
+      "match": [
+        "Century Tower"
+      ],
+      "x": 3016.6,
+      "y": 628.7,
+      "blurb": "The 157-foot carillon tower at the heart of campus, begun in 1953 to mark the centennial of UF's oldest parent institution and to honor students and alumni lost in the two World Wars."
+    },
+    {
+      "key": "exactech-arena",
+      "title": "Exactech Arena at the Stephen C. O'Connell Center",
+      "match": [
+        "Exactech Arena",
+        "Billy Donovan Court"
+      ],
+      "x": 2263.5,
+      "y": 561,
+      "blurb": "The \"O'Dome\": home court for Gator basketball, volleyball and gymnastics, with swimming and diving under the same roof. It is named for Stephen C. O'Connell, UF's sixth president."
+    },
+    {
+      "key": "reitz-union",
+      "title": "J. Wayne Reitz Union",
+      "match": [
+        "J. Wayne Reitz Union"
+      ],
+      "x": 2580.6,
+      "y": 903.1,
+      "blurb": "UF's student union since May 1, 1967: food court, bookstore, ballroom, student government, a game room and even a hotel. It is named for J. Wayne Reitz, the university's fifth president."
+    },
+    {
+      "key": "plaza-of-the-americas",
+      "title": "Plaza of the Americas",
+      "match": [
+        "Plaza of the Americas"
+      ],
+      "x": 3110,
+      "y": 420,
+      "blurb": "The great shaded lawn of the historic campus, ringed by Library West, Smathers Library, Peabody Hall and the University Auditorium - UF's unofficial front yard and open-air forum."
+    },
+    {
+      "key": "turlington-hall",
+      "title": "Turlington Hall",
+      "match": [
+        "Turlington Hall"
+      ],
+      "x": 2941.6,
+      "y": 587.4,
+      "blurb": "The maze-like brick home of the College of Liberal Arts and Sciences, and by state designation the largest classroom building on campus. Nearly every Gator has a class here at some point."
+    },
+    {
+      "key": "turlington-plaza",
+      "title": "Turlington Plaza",
+      "match": [
+        "Turlington Plaza"
+      ],
+      "x": 2990,
+      "y": 590,
+      "blurb": "The brick crossroads between Turlington Hall, Century Tower and the Marston courtyard - one of the busiest pedestrian spots on campus."
+    },
+    {
+      "key": "the-potato",
+      "title": "The Potato (Turlington Rock)",
+      "match": [
+        "The Potato"
+      ],
+      "x": 2973.2,
+      "y": 601.1,
+      "blurb": "A roughly 10-ton boulder of chert parked in front of Turlington Hall. Officially it is a geology exhibit; to students it is, and always will be, The Potato."
+    },
+    {
+      "key": "marston-science-library",
+      "title": "Marston Science Library",
+      "match": [
+        "Marston Science Library"
+      ],
+      "x": 2957.9,
+      "y": 726,
+      "blurb": "UF's science and engineering library, completed in 1987 and named for Robert Q. Marston, the university's seventh president and a former director of the National Institutes of Health."
+    },
+    {
+      "key": "french-fries",
+      "title": "The French Fries (\"Alachua\")",
+      "match": [
+        "The French Fries"
+      ],
+      "x": 2919.5,
+      "y": 722.7,
+      "blurb": "The towering yellow steel sculpture outside Marston Science Library. Its real name is \"Alachua\", by sculptor John Raymond Henry, but nobody calls it that."
+    },
+    {
+      "key": "library-west",
+      "title": "Library West",
+      "match": [
+        "Library West"
+      ],
+      "x": 3056.4,
+      "y": 344.2,
+      "blurb": "The humanities and social sciences library at the north end of the Plaza of the Americas, and the largest library on campus. Students call it \"Lib West\" or, late at night, \"Club West\"."
+    },
+    {
+      "key": "smathers-library",
+      "title": "Smathers Library (Library East)",
+      "match": [
+        "Smathers Library"
+      ],
+      "x": 3162.9,
+      "y": 396.6,
+      "blurb": "UF's original library, opened in October 1926 and at the time the largest building on campus. It now holds the university's special collections, map library and Latin American collection."
+    },
+    {
+      "key": "university-auditorium",
+      "title": "University Auditorium",
+      "match": [
+        "University Auditorium"
+      ],
+      "x": 3055.5,
+      "y": 611.6,
+      "blurb": "A Collegiate Gothic concert hall built between 1922 and 1924, with a soaring hammerbeam ceiling and one of the largest recital organs in the country."
+    },
+    {
+      "key": "tigert-hall",
+      "title": "Tigert Hall",
+      "match": [
+        "Tigert Hall"
+      ],
+      "x": 3347.7,
+      "y": 559.7,
+      "blurb": "The university's main administration building, facing SW 13th Street. If a decision gets made at UF, it probably gets made here."
+    },
+    {
+      "key": "buckman-hall",
+      "title": "Buckman Hall",
+      "match": [
+        "Buckman Hall"
+      ],
+      "x": 2853.9,
+      "y": 399.7,
+      "blurb": "One of the two original buildings on campus. When the first students arrived in September 1906, Buckman and its twin Thomas Hall were the entire University of Florida."
+    },
+    {
+      "key": "thomas-hall",
+      "title": "Thomas Hall",
+      "match": [
+        "Thomas Hall"
+      ],
+      "x": 2757.2,
+      "y": 365,
+      "blurb": "Buckman's twin and the other original campus building, begun in 1905. It has been a residence hall for generations."
+    },
+    {
+      "key": "sledd-hall",
+      "title": "Sledd Hall",
+      "match": [
+        "Sledd Hall"
+      ],
+      "x": 2802.2,
+      "y": 413,
+      "blurb": "A 1929 Collegiate Gothic dormitory in the Murphree Area, named for Andrew Sledd, the university's first president."
+    },
+    {
+      "key": "fletcher-hall",
+      "title": "Fletcher Hall",
+      "match": [
+        "Fletcher Hall"
+      ],
+      "x": 2824.1,
+      "y": 346,
+      "blurb": "A 1938 Murphree Area dormitory, originally called North Hall and later named for longtime U.S. Senator Duncan U. Fletcher."
+    },
+    {
+      "key": "murphree-hall",
+      "title": "Murphree Hall",
+      "match": [
+        "Murphree Hall",
+        "Murphree Area Commons Building"
+      ],
+      "x": 2686.2,
+      "y": 363,
+      "blurb": "The largest of the historic Murphree Area dorms, completed in 1939 and steps from the stadium."
+    },
+    {
+      "key": "keene-flint-hall",
+      "title": "Keene-Flint Hall",
+      "match": [
+        "Keene-Flint Hall"
+      ],
+      "x": 2954.7,
+      "y": 340.6,
+      "blurb": "Opened in 1910 as Science Hall, this Collegiate Gothic original now houses the History Department - fitting for one of the oldest buildings on campus."
+    },
+    {
+      "key": "anderson-hall",
+      "title": "Anderson Hall",
+      "match": [
+        "Anderson Hall"
+      ],
+      "x": 3153.5,
+      "y": 323.4,
+      "blurb": "Opened in October 1913 as Language Hall, Anderson faces University Avenue at the northeast corner of the old campus and houses political science and religion."
+    },
+    {
+      "key": "peabody-hall",
+      "title": "Peabody Hall",
+      "match": [
+        "Peabody Hall"
+      ],
+      "x": 3140.2,
+      "y": 487.5,
+      "blurb": "A 1913 original on the east side of the Plaza of the Americas, now home to the Dean of Students Office."
+    },
+    {
+      "key": "murphree-statue",
+      "title": "Albert A. Murphree Statue",
+      "match": [
+        "Albert A. Murphree"
+      ],
+      "x": 3138.3,
+      "y": 452.4,
+      "blurb": "A bronze of UF's second president, seated in academic robes between Smathers Library and Peabody Hall."
+    },
+    {
+      "key": "griffin-floyd-hall",
+      "title": "Griffin-Floyd Hall",
+      "match": [
+        "Griffin-Floyd Hall"
+      ],
+      "x": 2972.5,
+      "y": 484.8,
+      "blurb": "Built in 1912 for the College of Agriculture, this hall now houses philosophy and statistics. Its past is a good deal earthier."
+    },
+    {
+      "key": "newell-hall",
+      "title": "Newell Hall",
+      "match": [
+        "Newell Hall"
+      ],
+      "x": 2836.5,
+      "y": 598.9,
+      "blurb": "A 1910 agricultural building reborn in 2017 as a student study hall, with two floors of seating and somewhere to eat."
+    },
+    {
+      "key": "bryan-hall",
+      "title": "Bryan Hall",
+      "match": [
+        "Bryan Hall"
+      ],
+      "x": 3305.8,
+      "y": 357.2,
+      "blurb": "Now part of the Warrington College of Business, Bryan Hall was home to UF's law school from 1914 to 1969."
+    },
+    {
+      "key": "dauer-hall",
+      "title": "Dauer Hall",
+      "match": [
+        "Dauer Hall"
+      ],
+      "x": 2845.3,
+      "y": 503.9,
+      "blurb": "Built in 1936 as the Florida Union - the original student union, with a bookstore, soda fountain, ballroom, chapel and game room."
+    },
+    {
+      "key": "leigh-hall",
+      "title": "Leigh Hall",
+      "match": [
+        "Leigh Hall"
+      ],
+      "x": 2924.1,
+      "y": 450.7,
+      "blurb": "The 1927 Chemistry-Pharmacy Building, still a chemistry stronghold and decorated like it knows it."
+    },
+    {
+      "key": "rolfs-hall",
+      "title": "Rolfs Hall",
+      "match": [
+        "Rolfs Hall"
+      ],
+      "x": 2903.7,
+      "y": 581.1,
+      "blurb": "A Collegiate Gothic classroom building from 1927, built for horticulture and still tucked into the middle of the historic campus."
+    },
+    {
+      "key": "walker-hall",
+      "title": "Walker Hall",
+      "match": [
+        "Walker Hall"
+      ],
+      "x": 3183.8,
+      "y": 557.4,
+      "blurb": "Built in 1927 as the Mechanical Engineering Building and later named for Col. Edgar S. Walker, a civil engineering professor."
+    },
+    {
+      "key": "carleton-auditorium",
+      "title": "Carleton Auditorium",
+      "match": [
+        "Carleton Auditorium"
+      ],
+      "x": 3171.7,
+      "y": 601.6,
+      "blurb": "A 680-seat lecture hall from 1954 where generations of freshmen have taken their big intro courses."
+    },
+    {
+      "key": "ustler-hall",
+      "title": "Ustler Hall",
+      "match": [
+        "Ustler Hall"
+      ],
+      "x": 2670.5,
+      "y": 448.1,
+      "blurb": "Opened in 1919 as the University Gymnasium, this was the first home of Gator basketball. It later became the Women's Gym, and today it houses women's studies."
+    },
+    {
+      "key": "the-hub",
+      "title": "The Hub",
+      "match": [
+        "The Hub"
+      ],
+      "x": 2798.8,
+      "y": 699.7,
+      "blurb": "UF's first break from Collegiate Gothic: a sleek 1950 student services building that students named \"the Hub\" in a campus-wide contest."
+    },
+    {
+      "key": "student-infirmary",
+      "title": "The Infirmary",
+      "match": [
+        "Student Infirmary"
+      ],
+      "x": 2700.2,
+      "y": 549.5,
+      "blurb": "A Collegiate Gothic infirmary built in 1931 that still looks after sick Gators as part of the Student Health Care Center."
+    },
+    {
+      "key": "florida-gym",
+      "title": "Florida Gymnasium",
+      "match": [
+        "Florida Gym"
+      ],
+      "x": 2634.4,
+      "y": 565.5,
+      "blurb": "\"Alligator Alley\": the 7,000-seat home of Gator basketball from 1949 until the O'Connell Center opened in 1980. It is now the College of Health and Human Performance."
+    },
+    {
+      "key": "weil-hall",
+      "title": "Weil Hall",
+      "match": [
+        "Weil Hall"
+      ],
+      "x": 2520.9,
+      "y": 680.2,
+      "blurb": "Headquarters of the Herbert Wertheim College of Engineering, built in sections between 1947 and 1949 as the Engineering Industries Building."
+    },
+    {
+      "key": "norman-hall",
+      "title": "Norman Hall",
+      "match": [
+        "Norman Hall"
+      ],
+      "x": 3554,
+      "y": 862.1,
+      "blurb": "The College of Education's home across SW 13th Street, built in 1932 as the P.K. Yonge Laboratory School - a real K-12 school run by the university."
+    },
+    {
+      "key": "heavener-hall",
+      "title": "Heavener Hall",
+      "match": [
+        "Heavener Hall"
+      ],
+      "x": 3346.1,
+      "y": 322.5,
+      "blurb": "The undergraduate home of the Warrington College of Business, at the corner of University Avenue and 13th Street."
+    },
+    {
+      "key": "hough-hall",
+      "title": "Hough Hall",
+      "match": [
+        "Hough Hall"
+      ],
+      "x": 3265.5,
+      "y": 452.3,
+      "blurb": "Home of the Hough Graduate School of Business, completed in 2010 to bring Warrington's graduate programs together."
+    },
+    {
+      "key": "pugh-hall",
+      "title": "Pugh Hall",
+      "match": [
+        "Pugh Hall"
+      ],
+      "x": 2802.6,
+      "y": 562.2,
+      "blurb": "Home of the Bob Graham Center for Public Service, plus language programs. Dedicated on February 9, 2008."
+    },
+    {
+      "key": "weimer-hall",
+      "title": "Weimer Hall",
+      "match": [
+        "Weimer Hall"
+      ],
+      "x": 2622.8,
+      "y": 737.4,
+      "blurb": "The College of Journalism and Communications, where students work in real newsrooms and on real airwaves."
+    },
+    {
+      "key": "rinker-hall",
+      "title": "Rinker Hall",
+      "match": [
+        "Rinker Hall"
+      ],
+      "x": 3028.1,
+      "y": 834.9,
+      "blurb": "Home of the M.E. Rinker, Sr. School of Construction Management - and a building that practices what its occupants teach."
+    },
+    {
+      "key": "malachowsky-hall",
+      "title": "Malachowsky Hall",
+      "match": [
+        "Malachowsky Hall"
+      ],
+      "x": 2585.2,
+      "y": 1155.7,
+      "blurb": "UF's hub for data science and artificial intelligence, opened in November 2023 and named for alumnus Chris Malachowsky, a co-founder of Nvidia."
+    },
+    {
+      "key": "wertheim-lab",
+      "title": "Herbert Wertheim Laboratory for Engineering Excellence",
+      "match": [
+        "Wertheim Laboratory for Engineering Excellence"
+      ],
+      "x": 2565.8,
+      "y": 816.2,
+      "blurb": "A five-story, 84,000-square-foot engineering building where undergraduates design, build and break things. It opened on October 7, 2021."
+    },
+    {
+      "key": "nuclear-training-reactor",
+      "title": "UF Training Reactor",
+      "match": [
+        "Nuclear Training Reactor",
+        "Nuclear Sciences"
+      ],
+      "x": 2555.1,
+      "y": 759,
+      "blurb": "Yes, there is a nuclear reactor on campus, about a block from the stadium. It has trained nuclear engineers since 1959."
+    },
+    {
+      "key": "new-physics-building",
+      "title": "New Physics Building",
+      "match": [
+        "New Physics Building"
+      ],
+      "x": 2390.7,
+      "y": 1173.2,
+      "blurb": "The Department of Physics' sprawling home at the corner of Museum Road and Gale Lemerand Drive."
+    },
+    {
+      "key": "teaching-observatory",
+      "title": "Campus Teaching Observatory",
+      "match": [
+        "Astronomy Teaching Observatory"
+      ],
+      "x": 2462.6,
+      "y": 1271.2,
+      "blurb": "A small observatory beside the Physics Lawn where astronomy students learn to use a telescope - and where the public is invited to look, too."
+    },
+    {
+      "key": "bryant-space-science-center",
+      "title": "Bryant Space Science Center",
+      "match": [
+        "Bryant Space Science Center"
+      ],
+      "x": 2782.7,
+      "y": 616,
+      "blurb": "Home base for UF's Department of Astronomy, dedicated in 1968 at the height of the Space Race."
+    },
+    {
+      "key": "lake-alice",
+      "title": "Lake Alice",
+      "match": [
+        "Lake Alice",
+        "Lake Alice Conservation Area"
+      ],
+      "x": 1243,
+      "y": 1291,
+      "blurb": "The wild heart of campus: a lake and marsh where alligators, soft-shell turtles and wading birds live a short walk from the classrooms."
+    },
+    {
+      "key": "bat-houses",
+      "title": "UF Bat Houses",
+      "match": [
+        "Bat House"
+      ],
+      "x": 1121.6,
+      "y": 1135.9,
+      "blurb": "The world's largest occupied bat houses, across Museum Road from Lake Alice. Around sunset hundreds of thousands of bats pour out to hunt insects."
+    },
+    {
+      "key": "baughman-center",
+      "title": "Baughman Center",
+      "match": [
+        "Baughman Center",
+        "Baughman Center Administration"
+      ],
+      "x": 1058.1,
+      "y": 1356.6,
+      "blurb": "A small glass, cypress and copper chapel on the shore of Lake Alice, used for quiet reflection, weddings and memorials."
+    },
+    {
+      "key": "field-and-fork-farm",
+      "title": "Field & Fork Farm and Gardens",
+      "match": [
+        "Field & Fork Farm and Gardens"
+      ],
+      "x": 1044,
+      "y": 1217,
+      "blurb": "A working teaching farm beside the bat houses where students learn to grow food - and where much of that food goes to Gators who need it."
+    },
+    {
+      "key": "natl",
+      "title": "Natural Area Teaching Laboratory",
+      "match": [
+        "Natural Area Teaching Laboratory"
+      ],
+      "x": 684,
+      "y": 2210,
+      "blurb": "Sixty acres of woods, old field and wetland in the southwest corner of campus, set aside as an outdoor classroom."
+    },
+    {
+      "key": "wilmot-gardens",
+      "title": "Wilmot Botanical Gardens",
+      "match": [
+        "Wilmot Gardens"
+      ],
+      "x": 2439,
+      "y": 1721,
+      "blurb": "A shady camellia garden beside the health science center, now used for therapeutic horticulture with patients."
+    },
+    {
+      "key": "liberty-pond",
+      "title": "Liberty Pond",
+      "match": [
+        "Liberty Pond"
+      ],
+      "x": 2648,
+      "y": 960,
+      "blurb": "The pond behind the Reitz Union, beside the union's outdoor amphitheater."
+    },
+    {
+      "key": "hume-pond",
+      "title": "Hume Pond",
+      "match": [
+        "Hume Pond"
+      ],
+      "x": 2126,
+      "y": 1223,
+      "blurb": "A quiet pond below Hume Hall, between the residence halls and the commuter garages."
+    },
+    {
+      "key": "flavet-field",
+      "title": "Flavet Field",
+      "match": [
+        "Flavet Field",
+        "Gator Band Shell"
+      ],
+      "x": 1970,
+      "y": 881,
+      "blurb": "A big open field on the west side of campus, with a band shell at one end, used for concerts, intramurals and events."
+    },
+    {
+      "key": "florida-museum",
+      "title": "Florida Museum of Natural History",
+      "match": [
+        "Florida Museum of Natural History"
+      ],
+      "x": 399.9,
+      "y": 2054.7,
+      "blurb": "Florida's official state natural history museum. Its public galleries in Powell Hall cover the fossils, wildlife and first peoples of the state."
+    },
+    {
+      "key": "harn-museum",
+      "title": "Harn Museum of Art",
+      "match": [
+        "Harn Museum of Art"
+      ],
+      "x": 399.4,
+      "y": 1934.7,
+      "blurb": "One of the largest university art museums in the South, with more than 11,000 works and five gardens."
+    },
+    {
+      "key": "phillips-center",
+      "title": "Curtis M. Phillips Center for the Performing Arts",
+      "match": [
+        "Phillips Center for the Performing Arts"
+      ],
+      "x": 503.3,
+      "y": 2125.1,
+      "blurb": "UF's main stage for touring Broadway, orchestras, dance and big-name speakers, with a 1,700-seat hall and a 200-seat Black Box Theatre."
+    },
+    {
+      "key": "dickinson-hall",
+      "title": "Dickinson Hall",
+      "match": [
+        "Dickinson Hall"
+      ],
+      "x": 2933.2,
+      "y": 1119.2,
+      "blurb": "The Florida Museum's research headquarters and former public museum, at Museum Road and Newell Drive."
+    },
+    {
+      "key": "mcguire-pavilion",
+      "title": "Constans Theatre & McGuire Pavilion",
+      "match": [
+        "McGuire Pavilion"
+      ],
+      "x": 2697.7,
+      "y": 919.7,
+      "blurb": "Home of the School of Theatre and Dance, attached to the Reitz Union."
+    },
+    {
+      "key": "steinbrenner-band-hall",
+      "title": "Steinbrenner Band Hall",
+      "match": [
+        "Steinbrenner Band Hall"
+      ],
+      "x": 3082.9,
+      "y": 757.6,
+      "blurb": "Rehearsal home of the Pride of the Sunshine, the Gator marching band."
+    },
+    {
+      "key": "uf-health-shands",
+      "title": "UF Health Shands Hospital",
+      "match": [
+        "UF Health Shands Hospital and UF Health Shands Children's Hospital",
+        "UF Health"
+      ],
+      "x": 2927.2,
+      "y": 1592.6,
+      "blurb": "UF's flagship teaching hospital and the anchor of the health science center - a Level I trauma center and a major organ-transplant center."
+    },
+    {
+      "key": "shands-cancer-hospital",
+      "title": "UF Health Shands Cancer Hospital",
+      "match": [
+        "University of Florida Health Shands Cancer Hospital"
+      ],
+      "x": 3105,
+      "y": 1733.5,
+      "blurb": "The eight-story tower on the south side of Archer Road, home to cancer care and the adult emergency and trauma center."
+    },
+    {
+      "key": "heart-vascular-neuromedicine",
+      "title": "UF Health Heart & Vascular and Neuromedicine Hospitals",
+      "match": [
+        "UF Health Heart & Vascular and Neuromedicine Hospitals"
+      ],
+      "x": 3270.8,
+      "y": 1677.3,
+      "blurb": "Two specialty hospitals in one building, opened in December 2017."
+    },
+    {
+      "key": "mcknight-brain-institute",
+      "title": "McKnight Brain Institute",
+      "match": [
+        "McKnight Brain Institute"
+      ],
+      "x": 3025.3,
+      "y": 1399.2,
+      "blurb": "UF's neuroscience hub, housing the College of Medicine's neuroscience, neurology, neurosurgery and psychiatry departments."
+    },
+    {
+      "key": "cancer-genetics-research-complex",
+      "title": "Cancer & Genetics Research Complex",
+      "match": [
+        "UF Cancer & Genetics Research Complex"
+      ],
+      "x": 2216.6,
+      "y": 1822.7,
+      "blurb": "A 280,000-square-foot research complex housing the UF Genetics Institute, the UF Health Cancer Center and the biotechnology research center."
+    },
+    {
+      "key": "emerging-pathogens-institute",
+      "title": "Emerging Pathogens Institute",
+      "match": [
+        "UF Emerging Pathogens Institute"
+      ],
+      "x": 2179,
+      "y": 1906.9,
+      "blurb": "Where UF researchers study new and returning diseases of people, animals and plants - from malaria and cholera to coronaviruses and crop blights."
+    },
+    {
+      "key": "vet-med",
+      "title": "College of Veterinary Medicine",
+      "match": [
+        "College of Veterinary Medicine"
+      ],
+      "x": 2486.3,
+      "y": 2298.2,
+      "blurb": "The only veterinary school in Florida, at the far south end of campus, with hospitals for small and large animals."
+    },
+    {
+      "key": "holland-hall",
+      "title": "Levin College of Law (Holland Hall)",
+      "match": [
+        "Holland Hall",
+        "Bruton-Geer Hall",
+        "Levin Advocacy Center"
+      ],
+      "x": 1493.1,
+      "y": 525.5,
+      "blurb": "Home of UF's law school, founded in 1909 - the oldest operating public law school in Florida. It moved to this wooded corner of campus in 1969."
+    },
+    {
+      "key": "timucua-burial-mound",
+      "title": "Timucua Burial Mound",
+      "match": [
+        "Timucua Burial Mound"
+      ],
+      "x": 1368.7,
+      "y": 496,
+      "blurb": "A Native American burial mound in the woods beside the law school, roughly a thousand years old and by far the oldest human-made landmark on campus."
+    },
+    {
+      "key": "beaty-towers",
+      "title": "Beaty Towers",
+      "match": [
+        "Beaty Tower A",
+        "Beaty Tower B",
+        "Beaty Commons",
+        "Beaty Towers"
+      ],
+      "x": 3263.5,
+      "y": 1150.4,
+      "blurb": "The twin residence towers that rise over the southeast corner of campus, opened in 1967 and home to nearly 800 students."
+    },
+    {
+      "key": "broward-hall",
+      "title": "Broward Hall",
+      "match": [
+        "Broward Hall"
+      ],
+      "x": 3136.3,
+      "y": 879.4,
+      "blurb": "A big 1954 residence hall in the middle of the east campus, housing about 690 students."
+    },
+    {
+      "key": "rawlings-hall",
+      "title": "Rawlings Hall",
+      "match": [
+        "Rawlings Hall"
+      ],
+      "x": 3053.8,
+      "y": 912.5,
+      "blurb": "A 1958 residence hall a short walk south of the Marston library, named for one of Florida's most famous writers."
+    },
+    {
+      "key": "jennings-hall",
+      "title": "Jennings Hall",
+      "match": [
+        "Jennings Hall Office",
+        "Jennings Hall A",
+        "Jennings Hall B",
+        "Jennings Hall C"
+      ],
+      "x": 3123.6,
+      "y": 1119,
+      "blurb": "A 1961 residence hall next to Beaty Towers, named for May Mann Jennings."
+    },
+    {
+      "key": "yulee-area",
+      "title": "Yulee Area (Yulee, Mallory & Reid Halls)",
+      "match": [
+        "Yulee Hall",
+        "Mallory Hall",
+        "Reid Hall"
+      ],
+      "x": 3302.9,
+      "y": 915.7,
+      "blurb": "Three matching residence halls opened in 1950, the first of the women's halls built once UF went co-ed."
+    },
+    {
+      "key": "hume-hall",
+      "title": "Hume Hall",
+      "match": [
+        "Hume Commons",
+        "Hume East",
+        "Hume West",
+        "Hume Hall"
+      ],
+      "x": 2130.2,
+      "y": 1103.3,
+      "blurb": "A 2002 residence hall on the west side of campus, built as UF's Honors Residential College with classrooms and faculty offices under the same roof."
+    },
+    {
+      "key": "fraternity-row",
+      "title": "Fraternity Row",
+      "match": [
+        "Fraternity Row"
+      ],
+      "x": 1631.1,
+      "y": 694.4,
+      "blurb": "The loop of chapter houses along Fraternity Drive on the west side of campus, wrapped around a wetland."
+    },
+    {
+      "key": "university-house",
+      "title": "Earl & Christy Powell University House",
+      "match": [
+        "Earl & Christy Powell University House"
+      ],
+      "x": 1985.2,
+      "y": 314.7,
+      "blurb": "The 1953 President's House on University Avenue, home to UF presidents for more than half a century and now an event venue."
+    },
+    {
+      "key": "southwest-recreation-center",
+      "title": "Southwest Recreation Center",
+      "match": [
+        "Southwest Recreation Center"
+      ],
+      "x": 596.3,
+      "y": 1779.8,
+      "blurb": "\"Southwest\": UF's main gym, a 147,000-square-foot complex of courts, weights, cardio and fitness studios."
+    },
+    {
+      "key": "student-rec-fitness-center",
+      "title": "Student Recreation & Fitness Center",
+      "match": [
+        "Student Recreation & Fitness Center"
+      ],
+      "x": 2682.4,
+      "y": 484.8,
+      "blurb": "The central-campus gym behind the Florida Gym - smaller than Southwest but a much shorter walk from class."
+    },
+    {
+      "key": "condron-ballpark",
+      "title": "Condron Family Ballpark",
+      "match": [
+        "Condron Family Ballpark",
+        "Alfred A. McKethan Field"
+      ],
+      "x": 1067.2,
+      "y": 1978.3,
+      "blurb": "Home of Gator baseball since February 19, 2021, when Florida opened it against Miami. It seats about 7,000."
+    },
+    {
+      "key": "katie-seashole-pressly-stadium",
+      "title": "Katie Seashole Pressly Stadium",
+      "match": [
+        "Katie Seashole Pressly Stadium"
+      ],
+      "x": 924.8,
+      "y": 1759.2,
+      "blurb": "Home of Gator softball, at the corner of Hull Road and Museum Road."
+    },
+    {
+      "key": "dizney-stadium",
+      "title": "Donald R. Dizney Stadium",
+      "match": [
+        "Donald R. Dizney Stadium",
+        "Donald R. Dizney Field"
+      ],
+      "x": 815.6,
+      "y": 1972.7,
+      "blurb": "Home of Gator women's lacrosse and a 1,500-seat stadium built for a team that did not yet exist."
+    },
+    {
+      "key": "pressly-stadium",
+      "title": "Pressly Stadium & Percy Beard Track",
+      "match": [
+        "James G. Pressly Stadium",
+        "Percy Beard Track"
+      ],
+      "x": 1921.9,
+      "y": 575.3,
+      "blurb": "A 4,500-seat stadium shared by Gator soccer and track and field, on the north edge of campus."
+    },
+    {
+      "key": "mark-bostick-golf-course",
+      "title": "Mark Bostick Golf Course",
+      "match": [
+        "Mark Bostick Golf Course",
+        "Guy Bostick Golf Clubhouse"
+      ],
+      "x": 603,
+      "y": 640,
+      "blurb": "The university's own 18 holes, filling the northwest corner of campus, and home to the Gator golf and cross country teams."
+    },
+    {
+      "key": "heisman-statues",
+      "title": "Heisman Statues",
+      "match": [
+        "Lee Chira Family Heisman Plaza",
+        "Steve Spurrier (1966)",
+        "Danny Wuerffel (1996)",
+        "Tim Tebow (2007)"
+      ],
+      "x": 2371,
+      "y": 487,
+      "blurb": "Three bronze quarterbacks outside the west side of the stadium: Steve Spurrier (1966), Danny Wuerffel (1996) and Tim Tebow (2007), each a Heisman Trophy winner."
+    },
+    {
+      "key": "gatorade-birthplace",
+      "title": "Gatorade's Birthplace",
+      "match": [
+        "Gatorade's Birthplace"
+      ],
+      "x": 2342.6,
+      "y": 497.3,
+      "blurb": "A historical marker between the stadium and the O'Connell Center for the sports drink invented at UF in 1965."
+    },
+    {
+      "key": "albert-and-alberta",
+      "title": "Albert & Alberta Statue",
+      "match": [
+        "Albert & Alberta"
+      ],
+      "x": 2432.4,
+      "y": 243.9,
+      "blurb": "Life-size bronzes of UF's mascots, outside Emerson Alumni Hall across University Avenue from the stadium."
+    },
+    {
+      "key": "bull-gator",
+      "title": "Bull Gator",
+      "match": [
+        "Bull Gator"
+      ],
+      "x": 2409.3,
+      "y": 630.7,
+      "blurb": "A hefty bronze alligator on guard at the corner of Stadium Road and Gale Lemerand Drive, outside the stadium."
+    },
+    {
+      "key": "thirty-fourth-street-wall",
+      "title": "34th Street Wall",
+      "match": [
+        "34th Street Wall"
+      ],
+      "x": 216.3,
+      "y": 953.6,
+      "blurb": "A 1,120-foot retaining wall along SW 34th Street that has been Gainesville's ever-changing public message board since the 1980s."
+    },
+    {
+      "key": "emerson-alumni-hall",
+      "title": "Emerson Alumni Hall",
+      "match": [
+        "Emerson Alumni Hall"
+      ],
+      "x": 2460.5,
+      "y": 222.4,
+      "blurb": "The alumni association's home, across University Avenue from the stadium - the place Gators come back to."
+    },
+    {
+      "key": "bookstore-welcome-center",
+      "title": "UF Bookstore & Welcome Center",
+      "match": [
+        "UF Bookstore & Welcome Center"
+      ],
+      "x": 2576.4,
+      "y": 1010.3,
+      "blurb": "The official campus bookstore and the starting point for campus tours, attached to the Reitz Union."
+    },
+    {
+      "key": "honey-bee-lab",
+      "title": "Honey Bee Research and Extension Laboratory",
+      "match": [
+        "Honey Bee Lab"
+      ],
+      "x": 854.6,
+      "y": 2200.6,
+      "blurb": "UF's headquarters for honey bee research and for training Florida's beekeepers, opened on August 24, 2018."
+    },
+    {
+      "key": "steinmetz-hall",
+      "title": "Steinmetz Hall",
+      "match": [
+        "Steinmetz Hall"
+      ],
+      "x": 776.2,
+      "y": 2194.8,
+      "blurb": "Home of the Entomology and Nematology Department - the study of insects and roundworms - on the southwest side of campus."
+    },
+    {
+      "key": "fifield-hall",
+      "title": "Fifield Hall",
+      "match": [
+        "Fifield Hall"
+      ],
+      "x": 1291.7,
+      "y": 1780.7,
+      "blurb": "A long IFAS building in the southwest part of campus devoted to horticulture and plant science, surrounded by greenhouses."
+    },
+    {
+      "key": "field-and-fork-pantry",
+      "title": "Hitchcock Field & Fork Pantry",
+      "match": [
+        "Field & Fork Pantry"
+      ],
+      "x": 2878.1,
+      "y": 820.2,
+      "blurb": "A free food pantry for any student, faculty or staff member who needs it - no questions asked, and no proof of need required."
+    },
+    {
+      "key": "institute-of-black-culture",
+      "title": "Institute of Black Culture",
+      "match": [
+        "Institute of Black Culture"
+      ],
+      "x": 3126.7,
+      "y": 235.5,
+      "blurb": "A home base for Black students at UF since 1971, on University Avenue across from the historic campus."
+    },
+    {
+      "key": "la-casita",
+      "title": "La Casita (Institute of Hispanic-Latino Cultures)",
+      "match": [
+        "La Casita (Institute of Hispanic/Latina Culture)"
+      ],
+      "x": 3144.8,
+      "y": 235,
+      "blurb": "\"The little house\": a gathering place for UF's Hispanic and Latino students since 1994."
+    }
+  ],
+  "tours": [
+    {
+      "label": "Greatest Hits",
+      "stops": [
+        "century-tower",
+        "university-auditorium",
+        "plaza-of-the-americas",
+        "the-potato",
+        "french-fries",
+        "reitz-union",
+        "ben-hill-griffin-stadium",
+        "gatorade-birthplace",
+        "bat-houses"
+      ]
+    },
+    {
+      "label": "Historic Campus",
+      "stops": [
+        "buckman-hall",
+        "thomas-hall",
+        "keene-flint-hall",
+        "anderson-hall",
+        "smathers-library",
+        "peabody-hall",
+        "griffin-floyd-hall",
+        "university-auditorium",
+        "century-tower"
+      ]
+    },
+    {
+      "label": "Gator Athletics",
+      "stops": [
+        "albert-and-alberta",
+        "ben-hill-griffin-stadium",
+        "heisman-statues",
+        "gatorade-birthplace",
+        "exactech-arena",
+        "bull-gator",
+        "florida-gym",
+        "pressly-stadium",
+        "condron-ballpark"
+      ]
+    },
+    {
+      "label": "Nature & Lake Alice",
+      "stops": [
+        "liberty-pond",
+        "hume-pond",
+        "lake-alice",
+        "baughman-center",
+        "field-and-fork-farm",
+        "bat-houses",
+        "natl"
+      ]
+    },
+    {
+      "label": "Science & Health",
+      "stops": [
+        "marston-science-library",
+        "nuclear-training-reactor",
+        "wertheim-lab",
+        "malachowsky-hall",
+        "new-physics-building",
+        "mcknight-brain-institute",
+        "uf-health-shands",
+        "cancer-genetics-research-complex",
+        "vet-med"
+      ]
+    }
+  ]
+}

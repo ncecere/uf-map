@@ -1,0 +1,9 @@
+*
+!package*.json
+!index.html
+!style.css
+!*.js
+!guide.json
+!public/
+!network/
+!nginx.conf

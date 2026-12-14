@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
-import { mapNorth, mapSouth, mapDepth, mapWidth, project } from './world.js'
+import { mapWest, mapNorth, mapSouth, mapDepth, mapWidth, project } from './world.js'
 import { GridIndex, pointInRings, ringBBox } from './network/grid.js'
 
 // The city's Landsat classification describes canopy patches, not individual
 // trees. Intersect rows with all rings (including holes) before sampling.
 const url =
-  'https://services2.arcgis.com/Zzhtlau4ccHkQgTu/ArcGIS/rest/services/COG_TreeCover_AllYears_2/FeatureServer/0/query?where=year%3D2022&geometry=-82.3749,29.6260,-82.2900,29.6775&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&geometryPrecision=6&f=geojson'
+  'https://services2.arcgis.com/Zzhtlau4ccHkQgTu/ArcGIS/rest/services/COG_TreeCover_AllYears_2/FeatureServer/0/query?where=year%3D2022&geometry=-82.3917,29.6198,-82.2900,29.6775&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&geometryPrecision=6&f=geojson'
 export async function canopy(city, campus, file) {
   const cover = file ? JSON.parse(await readFile(file)) : await (await fetch(url)).json()
   if (!cover.features?.length || cover.properties?.exceededTransferLimit) throw Error('Incomplete tree cover')
@@ -36,7 +36,7 @@ export async function canopy(city, campus, file) {
   city.meta.canopyHeight =
     'WRI and Meta CHMv2 (2026), source imagery © 2016 Vantor, CC BY 4.0. Adapted to 5 m cells. https://registry.opendata.aws/dataforgood-fb-forestsv2/'
   function height(x, z) {
-    return heights[Math.floor((z - mapNorth) / 5) * (mapWidth / 5) + Math.floor(x / 5)] || 0
+    return heights[Math.floor((z - mapNorth) / 5) * (mapWidth / 5) + Math.floor((x - mapWest) / 5)] || 0
   }
   const areas = new GridIndex(48),
     planted = new GridIndex(12)
@@ -78,7 +78,7 @@ export async function canopy(city, campus, file) {
   for (let j = 0; j < rows.length; j++) {
     const row = rows[j].sort((a, b) => a - b)
     let crossing = 0
-    for (let i = 0; i < mapWidth / 10; i++) {
+    for (let i = mapWest / 10; i < (mapWest + mapWidth) / 10; i++) {
       // Stable local seed so changes to one block do not move trees elsewhere.
       let seed = Math.imul(i + 1, 73856093) ^ Math.imul(j + 1, 19349663)
       const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296

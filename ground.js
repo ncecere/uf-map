@@ -1,3 +1,4 @@
+import { eastFence } from './east-campus.js'
 import { innovationGround } from './innovation.js'
 import { civicGround } from './civic-center.js'
 import { civicDetails } from './civic.js'
@@ -7,6 +8,8 @@ import { hubParking, markedParking } from './parking.js'
 import { GridIndex, ringBBox, pointInRings } from './network/grid.js'
 import {
   inCampus,
+  mapWest,
+  mapEast,
   mapNorth,
   mapSouth,
   margin,
@@ -47,7 +50,7 @@ export function ground(scene, data, tree, box, random) {
       roads = allRoads.filter((r) => !r.lot && !(r.k === 'aisle' && !inCampus(r.p[0], r.p[1])))
 
     g.fillStyle = '#a5ce78'
-    g.fillRect(-margin, mapNorth - margin, worldWidth, worldDepth)
+    g.fillRect(mapWest - margin, mapNorth - margin, worldWidth, worldDepth)
     function path(p, close = false) {
       g.moveTo(p[0], p[1])
       for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1])
@@ -341,7 +344,7 @@ export function ground(scene, data, tree, box, random) {
     }
     g.restore()
   }
-  paint(g, canvas.width / worldWidth, -margin, mapNorth - margin)
+  paint(g, canvas.width / worldWidth, mapWest - margin, mapNorth - margin)
   const texture = new T.CanvasTexture(canvas)
   texture.colorSpace = T.SRGBColorSpace
   texture.anisotropy = 4
@@ -350,31 +353,51 @@ export function ground(scene, data, tree, box, random) {
     new T.MeshLambertMaterial({ map: texture }),
   )
   base.rotation.x = -Math.PI / 2
-  base.position.set(mapWidth / 2, 0, mapNorth + mapDepth / 2)
+  base.position.set(mapWest + mapWidth / 2, 0, mapNorth + mapDepth / 2)
   base.receiveShadow = true
   scene.add(base)
   diorama(scene)
+  // Classify in strips. A second full-size RGBA canvas and readback
+  // would cost 485 MB at the current extent. Keep one byte per metre.
   const mask = document.createElement('canvas')
   mask.width = mapWidth
-  mask.height = mapDepth
-  const ctx = mask.getContext('2d')
-  ctx.translate(0, -mapNorth)
-  ctx.drawImage(canvas, -margin, mapNorth - margin, worldWidth, worldDepth)
-  for (const a of [
-    ...data.buildings,
-    ...data.stadiums,
-    ...data.areas.filter((a) => a.k === 'pitch' || a.k === 'track' || a.track),
-  ]) {
-    ctx.beginPath()
-    for (const p of a.p) {
-      ctx.moveTo(p[0], p[1])
-      for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1])
-      ctx.closePath()
+  mask.height = 256
+  const ctx = mask.getContext('2d', { willReadFrequently: true })
+  const turf = 1,
+    campusLot = 2,
+    cityLot = 3
+  const cover = new Uint8Array(mapWidth * mapDepth)
+  const fields = data.areas.filter((a) => a.k === 'pitch' || a.k === 'track' || a.track)
+  for (let row = 0; row < mapDepth; row += mask.height) {
+    const z = mapNorth + row,
+      rows = Math.min(mask.height, mapDepth - row)
+    ctx.setTransform(1, 0, 0, 1, -mapWest, -z)
+    ctx.drawImage(canvas, mapWest - margin, mapNorth - margin, worldWidth, worldDepth)
+    for (const a of [
+      ...indexes.get(data.buildings).query(mapWest, z - 4, mapEast, z + rows + 4),
+      ...data.stadiums,
+      ...fields,
+    ]) {
+      ctx.beginPath()
+      for (const p of a.p) {
+        ctx.moveTo(p[0], p[1])
+        for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1])
+        ctx.closePath()
+      }
+      ctx.lineWidth = a.k === 'pitch' || a.k === 'track' || a.track ? 16 : 6
+      ctx.fill()
+      ctx.stroke()
     }
-    ctx.lineWidth = a.k === 'pitch' || a.k === 'track' || a.track ? 16 : 6
-    ctx.fill()
-    ctx.stroke()
+    const pixels = ctx.getImageData(0, 0, mapWidth, rows).data
+    for (let i = 0, k = row * mapWidth; i < pixels.length; i += 4, k++) {
+      const r = pixels[i],
+        g = pixels[i + 1]
+      if (g > r + 20 && g > pixels[i + 2] + 35) cover[k] = turf
+      else if (r === 173 && g === 179) cover[k] = campusLot
+      else if (r === 119 && g === 126) cover[k] = cityLot
+    }
   }
+  mask.width = 0
   // World-space turf and pavement grain, independent of the map scale.
   const grain = document.createElement('canvas')
   grain.width = grain.height = 256
@@ -432,7 +455,7 @@ export function ground(scene, data, tree, box, random) {
         '#include <map_fragment>',
         `
       #include <map_fragment>
-      vec2 pos=vec2(vMapUv.x,1.-vMapUv.y)*vec2(${worldWidth}.,${worldDepth}.)+vec2(${-margin}.,${mapNorth - margin}.);
+      vec2 pos=vec2(vMapUv.x,1.-vMapUv.y)*vec2(${worldWidth}.,${worldDepth}.)+vec2(${mapWest - margin}.,${mapNorth - margin}.);
       vec2 delta=(pos-focusXZ)/${insetSize}.;
       float mixIn=insetBlend*(1.-smoothstep(.36,.495,max(abs(delta.x),abs(delta.y))));
       vec3 surface=mix(diffuseColor.rgb, texture2D(insetMap,.5+delta*vec2(1.,-1.)).rgb,mixIn);
@@ -452,14 +475,12 @@ export function ground(scene, data, tree, box, random) {
     `,
       )
   }
-  const pixels = ctx.getImageData(0, 0, mapWidth, mapDepth).data
   // City canopy samples must also clear the painted roads and building margins.
   for (let i = 0; i < data.canopy.length; i += 3) {
     const x = data.canopy[i],
       z = data.canopy[i + 1]
-    const offset = ((z - mapNorth) * mapWidth + x) * 4
-    if (pixels[offset + 1] > pixels[offset] + 20 && pixels[offset + 1] > pixels[offset + 2] + 35)
-      tree(x, z, data.canopy[i + 2], true)
+    const offset = (z - mapNorth) * mapWidth + x - mapWest
+    if (cover[offset] === turf) tree(x, z, data.canopy[i + 2], true)
   }
   for (let i = 0; i < data.trees.length; i += 2) {
     const x = data.trees[i],
@@ -475,6 +496,12 @@ export function ground(scene, data, tree, box, random) {
     const h = data.treeHeights[i / 2 - data.campusTreeCount]
     tree(x, z, h == null ? 1 : Math.min(1.28, 0.54 + h * 0.04))
   }
+  for (const { island } of data.areas) {
+    if (!island) continue
+    const [x, z] = island
+    if (cover[(z - mapNorth) * mapWidth + x - mapWest] === turf) tree(x, z, 0.47, true)
+  }
+  eastFence(data.areas, box)
   hubParking(box)
   markedParking(box)
   civicGround(tree, box)
@@ -545,15 +572,13 @@ export function ground(scene, data, tree, box, random) {
               for (let v = -2.25; v <= 2.25; v += 0.75) {
                 const px = Math.floor(cx + u * Math.cos(a) - v * Math.sin(a))
                 const pz = Math.floor(cz + u * Math.sin(a) + v * Math.cos(a))
-                const pixel = 4 * ((pz - mapNorth) * mapWidth + px)
+                const pixel = (pz - mapNorth) * mapWidth + px - mapWest
                 if (
-                  px < 0 ||
-                  px >= mapWidth ||
+                  px < mapWest ||
+                  px >= mapEast ||
                   pz < mapNorth ||
                   pz >= mapSouth ||
-                  (inCampus(px, pz)
-                    ? pixels[pixel] !== 173 || pixels[pixel + 1] !== 179
-                    : pixels[pixel] !== 119 || pixels[pixel + 1] !== 126)
+                  cover[pixel] !== (inCampus(px, pz) ? campusLot : cityLot)
                 ) {
                   paved = false
                   break

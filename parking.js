@@ -1,3 +1,4 @@
+import { eastRows } from './east-campus.js'
 // Surveyed visually against the Innovation Square aerial view. Coordinates
 // describe runs of stripes, not an inventory of current spaces or permits.
 // Each row is [left, right, centre z, number of bays, optional hatched bays].
@@ -112,7 +113,7 @@ export const innovationRows = [
 ]
 export function markedParking(box) {
   const paints = ['#f2f0e9', '#3b4851', '#577185', '#a15340', '#e8eaea']
-  for (const [x, z, count, dx, dz, a] of [...theatreRows, ...parkRows, ...civicRows, ...innovationRows]) {
+  for (const [x, z, count, dx, dz, a] of [...theatreRows, ...parkRows, ...civicRows, ...innovationRows, ...eastRows]) {
     for (let i = 0; i <= count; i++) {
       const X = x + dx * i,
         Z = z + dz * i

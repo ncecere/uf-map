@@ -2,7 +2,7 @@ import { footprintLayer } from './footprints.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import stackUrl from './assets/kelly-stack.glb?url'
 import columnUrl from './assets/hippodrome-column.glb?url'
-import { combine, mapWidth, mapDepth,mapNorth,mapSouth,inCampus, project, unproject } from './world.js'
+import { combine, mapWest, mapEast, mapWidth, mapDepth,mapNorth,mapSouth,inCampus, project, unproject } from './world.js'
 import { placeSearch } from './search'
 import { instructions } from './turns'
 import { createElement } from 'lucide'
@@ -170,7 +170,13 @@ const landmarks = [
   [byId(388813373), 'Federal Courthouse', 'landmark'],
   [byId(388814456), 'Family & Civil Justice Center', 'landmark'],
   [byId(436585188), 'Matheson History Museum', 'landmark'],
+  [byId(429782813), 'UF East Campus', 'building-2'],
   [byId(1873), 'The Standard', 'building-2'],
+  [byId(912625110), 'Shoppes at Thornebrook', 'map-pin'],
+  [byId(531814902), 'Butler North', 'map-pin'],
+  [byId(531814897), 'Regal Butler Town Center', 'map-pin'],
+  [byId(962125931), 'Whole Foods Market', 'map-pin'],
+  [byId(112286333), 'Butler Plaza', 'map-pin'],
   [byId(970236147), "Satchel’s Pizza", 'utensils'],
   [byId(756768281), 'Ingenuity', 'building-2'],
   [byId(435066979), 'Ward’s Supermarket', 'map-pin'],
@@ -1067,7 +1073,7 @@ function tick() {
     blend = 1 - Math.exp(-Math.min(300, now - previous) / 105)
   const elapsed = Math.min(0.5, (now - previous) / 1000)
   previous = now
-  target.x = T.MathUtils.clamp(target.x, 0, mapWidth)
+  target.x = T.MathUtils.clamp(target.x, mapWest, mapEast)
   target.z = T.MathUtils.clamp(target.z, mapNorth, mapSouth)
   for (const k in view) {
     const diff = target[k] - view[k]
@@ -1184,6 +1190,8 @@ for (const [selector, x, z, span] of [
   ['#sixteenth',5200,-1190,490],
   ['#duckpond',5220,-310,530],
   ['#east', 6310, 880, 1050],
+  ['#butler', -700, 3180, 1070],
+  ['#eastCampus', 7240, -1967, 355],
   ['#innovation', 4040, 524, 240],
 ]) {
   $(selector).onclick = () => {
@@ -1221,7 +1229,7 @@ $('#overview').onclick = () => {
   reset()
   $('#options').hidden = true
   Object.assign(target, {
-    x: mapWidth / 2,
+    x: mapWest + mapWidth / 2,
     z: mapNorth+mapDepth / 2,
     span: overviewSpan(),
     angle: 0.25,
@@ -1248,7 +1256,7 @@ $('#locate').onclick = () => {
     ({ coords: c }) => {
       if (!p.isConnected || panel.hidden) return
       const [cx, cy] = project(c.longitude, c.latitude)
-      if (cx < 0 || cx > mapWidth || cy < mapNorth || cy > mapSouth) {
+      if (cx < mapWest || cx > mapEast || cy < mapNorth || cy > mapSouth) {
         p.textContent = 'Your position is outside the map.'
         return
       }
@@ -1287,7 +1295,7 @@ if (shared) {
   if (params.get('close') === '1') panel.querySelector('.close-up')?.click()
 }
 for (const [k, min, max] of [
-  ['x', 0, mapWidth],
+  ['x', mapWest, mapEast],
   ['z', mapNorth, mapSouth],
   ['span', 32, Math.max(15000, overviewSpan() * 1.1)],
   ['angle', -100, 100],

@@ -123,7 +123,7 @@ function move(o, distance, dt) {
 
 export function traffic(data, random) {
   const graph = buildGraph(
-    data.roads.filter((r) => r.w >= 6 && !r.restricted),
+    data.roads.filter((r) => r.w >= 6 && !r.restricted && !r.noTraffic),
     { snap: 1 },
   )
   // One-way dead ends outside the connected network would require respawning.

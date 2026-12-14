@@ -2,12 +2,14 @@ import { prepareMidtown } from './midtown.js'
 // Keep the original northwest origin for UF models, shared links and location lookup.
 export const campusEast = 3676.5
 export const campusSouth = 2432.6
-export const mapWidth = 8130
+export const mapWest = -1600
+export const mapEast = 8130
+export const mapWidth = mapEast - mapWest
 // Signed z keeps existing camera links and campus artwork in place.
 export const mapNorth = -2450
-export const mapSouth = 3100
+export const mapSouth = 3780
 export const mapDepth = mapSouth - mapNorth
-export const inCampus = (x, z) => x <= campusEast && z >= 0 && z <= campusSouth
+export const inCampus = (x, z) => x >= 0 && x <= campusEast && z >= 0 && z <= campusSouth
 export const margin = 38
 export const width = mapWidth + 2 * margin
 export const depth = mapDepth + 2 * margin

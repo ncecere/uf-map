@@ -5,6 +5,7 @@ export function roofUnits(b, faces, points) {
   if (
     !b.model &&
     ![
+      'eastCampus',
       'theatreBlock',
       'civic',
       'innovation',

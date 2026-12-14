@@ -1,4 +1,4 @@
-import { mapWidth, mapDepth,mapNorth } from './world.js'
+import { mapWest, mapWidth, mapDepth,mapNorth } from './world.js'
 // A small north-up locator, independent of the main camera's bearing.
 export function overview(data, move) {
   const inset = document.querySelector('#inset'),
@@ -9,9 +9,9 @@ export function overview(data, move) {
   paper.height = inset.height = Math.round(mapDepth * scale)
   const paint = paper.getContext('2d')
   paint.scale(scale, scale)
-  paint.translate(0,-mapNorth)
+  paint.translate(-mapWest,-mapNorth)
   paint.fillStyle = '#d1e6b5'
-  paint.fillRect(0, mapNorth, mapWidth, mapDepth)
+  paint.fillRect(mapWest, mapNorth, mapWidth, mapDepth)
   for (const a of [...data.areas, ...data.buildings, ...data.stadiums]) {
     const color =
       { wood: '#93bd83', water: '#73bbd8', parking: '#b7bec4' }[a.k] || (a.h || a.uf ? '#ab7961' : null)
@@ -41,13 +41,13 @@ export function overview(data, move) {
   }
   inset.onclick = (e) => {
     const r = inset.getBoundingClientRect()
-    move(((e.clientX - r.left) / r.width) * mapWidth, mapNorth+((e.clientY - r.top) / r.height) * mapDepth)
+    move(mapWest+((e.clientX - r.left) / r.width) * mapWidth, mapNorth+((e.clientY - r.top) / r.height) * mapDepth)
   }
   return ({ x, z, span, angle, tilt }) => {
     if (inset.hidden) return
     g.drawImage(paper, 0, 0)
     g.save()
-    g.translate(x * scale, (z-mapNorth) * scale)
+    g.translate((x-mapWest) * scale, (z-mapNorth) * scale)
     g.rotate(-angle)
     const w = (span * scale * innerWidth) / innerHeight,
       h = (span * scale) / Math.sin(tilt)

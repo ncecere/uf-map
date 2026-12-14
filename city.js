@@ -1,3 +1,4 @@
+import { eastRoof } from './east-campus.js'
 import { mainStreet } from './main-street.js'
 import { satchels } from './satchels.js'
 import { midtown } from './midtown.js'
@@ -123,6 +124,7 @@ export function city(scene, data, { gators, ufLogo, porticoColumn, stack, depot,
       render(b, box, tri)
       continue
     }
+    if (b.form === 'eastCampus') eastRoof(b,box,tri)
     if (b.form === 'civic') civicRoof(b, box, instance, tri, quad)
     if (b.form === 'theatreBlock' || b.id === 388814457) theatreRoof(b, box)
     // The open shade structures at Bishop and Metcalfe have no perimeter walls.

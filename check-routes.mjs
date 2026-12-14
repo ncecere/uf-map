@@ -36,6 +36,11 @@ for (const name of [
   'Andrew R. Mickle, Sr. Pool',
   'Abraham Lincoln Middle School',
   'Wawa',
+  'East Campus Office Building',
+  'Regal Butler Town Center',
+  'Shoppes at Thornebrook',
+  'Whole Foods Market',
+  "Satchel's Pizza",
 ]) {
   const place = [...district.areas, ...district.buildings].find((p) => p.n === name)
   assert.ok(place, name)

@@ -1,3 +1,5 @@
+import { townCenterIslands } from './butler.js'
+import { prepareEastCampus, eastDrive } from './east-campus.js'
 import { prepareMainStreet } from './main-street.js'
 import { prepareSatchels } from './satchels.js'
 import { prepareNW13 } from './nw13.js'
@@ -21,7 +23,17 @@ import { prepareCorner } from './east-corner.js'
 import { eastParks } from './east-parks.mjs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { clipPolygon, clipPolyline } from 'lineclip'
-import { campusEast, campusSouth, inCampus, mapWidth, mapNorth, mapSouth, margin, project } from './world.js'
+import {
+  campusEast,
+  campusSouth,
+  inCampus,
+  mapWest,
+  mapEast,
+  mapNorth,
+  mapSouth,
+  margin,
+  project,
+} from './world.js'
 import { ringBBox, pointInRings } from './network/grid.js'
 import { streetFronts } from './frontage.mjs'
 import { canopy } from './canopy.mjs'
@@ -41,6 +53,12 @@ const sections = [
   '-82.2994,29.6260,-82.2900,29.6418',
   '-82.3749,29.6260,-82.3362,29.6333',
   '-82.3369,29.6260,-82.2980,29.6333',
+  '-82.3917,29.6538,-82.3740,29.6775',
+  '-82.3917,29.6345,-82.3740,29.6550',
+  '-82.3917,29.6198,-82.3740,29.6355',
+  '-82.3750,29.6198,-82.3360,29.6270',
+  '-82.3370,29.6198,-82.3080,29.6270',
+  '-82.3090,29.6198,-82.2900,29.6270',
 ].map((bbox) => 'https://api.openstreetmap.org/api/0.6/map.json?bbox=' + bbox)
 async function download(url) {
   const res = await fetch(url, { headers: { 'User-Agent': 'UF-map/Gainesville-snapshot' } })
@@ -55,7 +73,7 @@ for (const [i, url] of sections.entries()) {
 }
 const source = { elements: Array.from(merged.values()) }
 const campus = JSON.parse(await readFile('public/campus.json'))
-const bounds = [0, mapNorth, mapWidth, mapSouth]
+const bounds = [mapWest, mapNorth, mapEast, mapSouth]
 const city = {
   meta: { source: sections, attribution: campus.meta.attribution, bounds },
   buildings: [],
@@ -69,7 +87,7 @@ const city = {
 const nodes = new Map(),
   ways = new Map()
 const round = (n) => Math.round(n * 10) / 10
-const inside = (x, y) => !inCampus(x, y) && x >= 0 && x <= mapWidth && y >= mapNorth && y <= mapSouth
+const inside = (x, y) => !inCampus(x, y) && x >= mapWest && x <= mapEast && y >= mapNorth && y <= mapSouth
 for (const el of source.elements) {
   const t = el.tags || {}
   if (el.type === 'way') ways.set(el.id, el)
@@ -90,6 +108,7 @@ const border = [],
 for (const { p } of [...campus.roads, ...campus.paths, ...campus.streams]) {
   for (let i = 0; i < p.length; i += 2) {
     if (
+      p[i] > 200 &&
       p[i] < campusEast - 200 &&
       p[i + 1] > 100 &&
       p[i + 3] > 100 &&
@@ -104,7 +123,7 @@ for (const { p } of [...campus.roads, ...campus.paths, ...campus.streams]) {
   }
 }
 function snap(p) {
-  if (p[0] > campusEast + margin || p[1] < -margin || p[1] > campusSouth + margin) return p
+  if (p[0] < -margin || p[0] > campusEast + margin || p[1] < -margin || p[1] > campusSouth + margin) return p
   return border.find(([x, y]) => Math.hypot(x - p[0], y - p[1]) < 0.2) || p
 }
 function extend(layer, props, points) {
@@ -127,7 +146,8 @@ function extend(layer, props, points) {
       b = line[i]
     if (
       existing.has(a + '/' + b) ||
-      (Math.max(a[0], b[0]) < campusEast - 24 &&
+      (Math.min(a[0], b[0]) > 24 &&
+        Math.max(a[0], b[0]) < campusEast - 24 &&
         Math.min(a[1], b[1]) >= 0 &&
         Math.max(a[1], b[1]) <= campusSouth)
     ) {
@@ -190,7 +210,7 @@ function street(id, t, pts) {
     const w = ln ? Math.max(4, ln * 3 + 2) : widths[k]
     extend(
       city.roads,
-      { ...base, k, w, ln, ow, surface: t.surface === 'bricks' ? 'brick' : undefined },
+      { ...base, k, w, ln, ow, ...eastDrive(id, t), surface: t.surface === 'bricks' ? 'brick' : undefined },
       t.oneway === '-1' ? pts.reverse() : pts,
     )
   }
@@ -290,7 +310,14 @@ const models = {
   468900220: { lv: 3, h: 14, form: 'hub' },
   1101603909: { k: 'roof', form: 'awning', h: 3.85, lv: 1 },
 }
+// Thornebrook's layer -1 mall outline covers multiple individual buildings.
+// At SIMED keep the more detailed rear extension. The three smaller retail
+// outlines at Butler duplicate the Best Buy and adjoining strip roofs.
+const duplicateRoofs = new Set([1463550241, 432272946, 1158970949, 1158970950, 1158970951])
 function polygon(id, t, rings) {
+  if (duplicateRoofs.has(id)) return
+  if (id === 1023690065) t = { ...t, name: 'SIMEDHealth' }
+  if (id === 912625110) t = { ...t, name: 'Shoppes at Thornebrook' }
   const building = t.building && t.building !== 'no'
   const k = building
     ? t.building
@@ -305,13 +332,15 @@ function polygon(id, t, rings) {
   // Keep the original campus surface between its north and south edges.
   const box = ringBBox(rings[0].flat())
   const areaBounds =
-    box[0] < campusEast && box[3] > campusSouth && box[1] > 0
-      ? [0, campusSouth, mapWidth, mapSouth]
-      : box[2] <= campusEast
-        ? [0, mapNorth, campusEast, 0]
-        : box[1] >= 0
-          ? [campusEast, 0, mapWidth, mapSouth]
-          : bounds
+    box[0] < 0
+      ? [mapWest, mapNorth, box[2] > 0 && box[1] < campusSouth && box[3] > 0 ? 0 : mapEast, mapSouth]
+      : box[0] < campusEast && box[3] > campusSouth && box[1] > 0
+        ? [0, campusSouth, mapEast, mapSouth]
+        : box[2] <= campusEast
+          ? [0, mapNorth, campusEast, 0]
+          : box[1] >= 0
+            ? [campusEast, 0, mapEast, mapSouth]
+            : bounds
   const p = rings.map((r) => (building ? r : clipPolygon(r, areaBounds)).flat().map(round))
   if (p[0].length < 6) return
   const a = Math.round(area(p[0]) - p.slice(1).reduce((sum, r) => sum + area(r), 0))
@@ -324,6 +353,10 @@ function polygon(id, t, rings) {
       if (t.landuse !== 'industrial' || !pointInRings(5127, 895, p)) return
     }
     // The basin behind 800 Second appears dry and vegetated in the overhead view.
+    // Butler detention basins show exposed grass and marsh in the aerial.
+    // Water levels are seasonal. Retain their mapped footprints.
+    if ([579721582, 1013356821, 1013356823, 1013356824].includes(id)) base.k = 'grass'
+    if ([1013356822, 1059941222, 1103844863, 1103844867].includes(id)) base.k = 'wetland'
     if (id === 1059062322) base.k = 'wetland'
     if (id === 1090880490) base.k = 'grass'
     if (id === 474067248) base.n = 'Citizens Field at Milton Lewis Stadium'
@@ -354,8 +387,8 @@ function polygon(id, t, rings) {
     cy = round((y + Y) / 2)
   if (
     !inside(cx, cy) ||
-    X > mapWidth + margin ||
-    x < -margin ||
+    X > mapEast + margin ||
+    x < mapWest - margin ||
     y < mapNorth - margin ||
     Y > mapSouth + margin
   )
@@ -489,8 +522,10 @@ civicCenter(city, area)
 prepareInnovation(city, area)
 prepareSouth(city, area)
 prepareNW13(city)
+townCenterIslands(city)
 prepareSatchels(city, area)
 prepareMainStreet(city, area)
+prepareEastCampus(city, ways, nodes, area)
 prepareArcher(city, area)
 for (const [id, t] of bishopUses) uses.set(id, t)
 bishop(city)

@@ -1,4 +1,4 @@
-import { width, depth, margin,mapNorth } from './world.js'
+import { width, depth, margin,mapWest,mapNorth } from './world.js'
 import * as T from 'three'
 import { dusk } from './materials'
 
@@ -20,7 +20,7 @@ export function diorama(scene) {
       new T.BoxGeometry(width - 2 * inset, height, depth - 2 * inset),
       new T.MeshLambertMaterial({ color }),
     )
-    slab.position.set(width / 2 - margin, y - height / 2, mapNorth+depth / 2 - margin)
+    slab.position.set(mapWest + width / 2 - margin, y - height / 2, mapNorth+depth / 2 - margin)
     y -= height
     scene.add(slab)
   }
@@ -54,7 +54,7 @@ export function diorama(scene) {
       }`,
   })
   const backdrop = new T.Mesh(new T.PlaneGeometry(34000, 34000).rotateX(-Math.PI / 2), sky)
-  backdrop.position.set(width / 2 - margin, y - 14, mapNorth+depth / 2 - margin)
+  backdrop.position.set(mapWest + width / 2 - margin, y - 14, mapNorth+depth / 2 - margin)
   backdrop.onBeforeRender = (_, s, cam) => (sky.uniforms.span.value = cam.top - cam.bottom)
   scene.add(backdrop)
   scene.fog = new T.Fog(0xddeef8, 4250, 5700)

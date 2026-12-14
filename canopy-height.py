@@ -20,8 +20,8 @@ root = Path(__file__).resolve().parent
 # Use the renderer's origin and scale, including the offset north of UF.
 bounds = json.loads(subprocess.check_output([
     'node', '--input-type=module', '-e',
-    """import {mapNorth, mapSouth, mapWidth, mapDepth, unproject} from './world.js'
-    console.log(JSON.stringify([mapWidth,mapDepth,...unproject(0,mapSouth),...unproject(mapWidth,mapNorth)]))"""
+    """import {mapWest, mapEast, mapNorth, mapSouth, mapWidth, mapDepth, unproject} from './world.js'
+    console.log(JSON.stringify([mapWidth,mapDepth,...unproject(mapWest,mapSouth),...unproject(mapEast,mapNorth)]))"""
 ], cwd=root))
 w, h, *extent = bounds
 assert w % 5 == h % 5 == 0

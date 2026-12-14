@@ -5,6 +5,7 @@
 // (Plaza Verde = Winn-Dixie-anchored centre at the SW corner; Lowe's occupies the former
 // Gainesville Mall site NW of the junction).
 import * as T from 'three'
+import { butler, butlerFront } from './butler.js'
 
 const WHITE = '#f1f1ec',
   GREY = '#b3b4ad',
@@ -13,6 +14,7 @@ const WHITE = '#f1f1ec',
 // form 'nw13' = rendered fully by nw13(); fr = facings (N S E W) that carry storefronts;
 // patch = [x, z, X, Z, colour] roof areas that differ in the aerial.
 const SPEC = {
+  ...butler,
   756373321: {
     n: 'Winn-Dixie',
     an: 'Plaza Verde',
@@ -346,7 +348,8 @@ export function nw13(b, box, tri) {
       a = -Math.atan2(dz, dx),
       mx = (x0 + x1) / 2,
       mz = (z0 + z1) / 2
-    const front = len > 5 && (spec.fr || []).some((f) => nx * face[f][0] + nz * face[f][1] > 0.85)
+    const front =
+      len > 5 && (spec.front || (spec.fr || []).map((f) => face[f])).some(([u, v]) => nx * u + nz * v > 0.85)
     const uv = (cols, rows) => [
       [0, rows],
       [cols, rows],
@@ -429,6 +432,7 @@ export function nw13(b, box, tri) {
     const w = 1.6 + rnd() * 1.4
     box(x, h + 0.65, z, w, 1.1, w * 0.7, rnd() < 0.5 ? STEEL : '#c9cdcf')
   }
+  if (butler[b.id]) butlerFront(b, box, tri)
   // Winn-Dixie entrance tower and Eastern Market style tall sign blade.
   if (spec.tower) {
     const [tx, TX, tz] = spec.tower

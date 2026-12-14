@@ -1,6 +1,6 @@
 # Gainesville, Florida · 3D Map
 
-An unofficial map of an 8.13 × 5.55 km section of Gainesville, from the University of Florida through downtown to East Gainesville. Three.js renders the area with an orthographic camera, local geometry and procedural materials. The app needs WebGL 2. It makes no remote map requests while you explore.
+An unofficial map of a 9.73 × 6.23 km section of Gainesville, from NW 43rd Street and Butler Plaza through UF and downtown to East Gainesville. Three.js renders the area with an orthographic camera, local geometry and procedural materials. The app needs WebGL 2. It makes no remote map requests while you explore.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Use WASD to pan. In search, the up and down arrows select a result and Enter ope
 
 ## Exploring Gainesville
 
-Home returns to downtown. **Layers** includes shortcuts for Innovation Square, Depot Park, East Gainesville, Duckpond, Tom Petty Park, UF and the full map. Try searching for “Downtown Gainesville”, “Hippodrome”, “Seagle”, “Cade Museum” or “Historic Gainesville Depot”. Select **Close-up** to face a building’s entrance. Walking directions, saved places, the minimap and shared links work across the original campus boundary. Browser location lookup requires localhost or HTTPS.
+Home returns to downtown. **Layers** includes shortcuts for Innovation Square, Depot Park, East Gainesville, Duckpond, Tom Petty Park, Butler Plaza, UF East Campus, UF and the full map. Try searching for “Downtown Gainesville”, “Hippodrome”, “Seagle”, “Cade Museum” or “Historic Gainesville Depot”. Select **Close-up** to face a building’s entrance. Walking directions, saved places, the minimap and shared links work across the original campus boundary. Browser location lookup requires localhost or HTTPS.
 
 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) provide the [Gainesville extension](public/gainesville.json) under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The extension adds about 4.45 km east, 2.45 km north and 0.67 km south of the original campus map. The import joins shared street and path vertices in the campus coordinate system. It uses mapped heights and levels where available. Most heights, uses, roof styles, colors and facade details are estimates. Names and mapped points of interest can be outdated.
 
@@ -31,6 +31,8 @@ Kelly’s twin stacks share the [Sculta stack model](assets/kelly-stack.sculta).
 
 The review used OpenStreetMap geometry, [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) and public exterior photography. The [city’s 2022 tree cover](https://www.arcgis.com/home/item.html?id=b8e311fe79d14f9ba40627ef4b9a798e) informs sampled trees. Individual crowns and lane widths are approximate. The aerial at Lincoln shows an unstriped grass infield. Its lane count is estimated. UF identifies [nine lanes at Percy Beard](https://floridagators.com/sports/2015/12/10/_facilities_jgpressly_track_field_).
 
+- At Butler, the [leasing plan](https://cdn.placewise.com/Butler/Butler/files/Butler-Leasing-Information.pdf#page=5) distinguishes the three shopping areas. Exterior references include the [Whole Foods entrance](https://hammocksbybutler.com/assets/images/cache/gallery_26_the_hammocks_1699-82ac3bece84e526ebcb84dafb2bac293.jpg) and [Regal box office](https://www.gannett-cdn.com/presto/2020/10/05/NTGS/bd309b30-30ec-4acd-92bf-19cbc45361ad-FLGAI-100520-RegalClosingAgain-03.JPG). Basin cover reflects the aerial at one point in time. Water levels vary.
+- The [UF capital plan, figure 11-1a](https://pdc.ufl.edu/wp-content/uploads/nox/pdc/resources/campus-planning/campus-master-plan/campus-master-plan-2020-2030/pe-11-CIP%20Element%20FINAL%202020.pdf#page=18) and [East Campus entrance photograph](https://www.trustees.ufl.edu/media/trusteesufledu/minutes/2014/External-Relations_June-5%2C-2014.pdf#page=101) informed the site model. Stall markings are approximate. Private drives are excluded from ambient traffic.
 - Compare [Hub parking](https://innovate.research.ufl.edu/tech-licensing/standing-innovation/) and [facility views](https://ufinnovateaccelerate.com/wp-content/uploads/2024/05/Our-Facilities.pdf#page=5) with Lots F and G.
 - Depot references include the [playground](https://www.playlsi.com/en/commercial-playground-equipment/playgrounds/depot-park/), [Kelly skyline](https://www.moderncities.com/article/2021-jun-sights-and-scenes-gainesvilles-depot-park-page-2) and [former stack](https://www.moderncities.com/article/2017-jan-gainesville-turns-abandoned-industrial-hub-into-park-page-2).
 - South Main references include [Fire Station No. 1](https://salasobrien.com/projects/fire-station-no-1/), [The Lynx](https://media.shelf-awareness.com/theshelf/2024_Edit_Content/lynx_042924.jpg) and [South Main Station](https://westkingstudio.com/work-1/project-one-wmysh-eykal-h7ghr-3rzdy).
@@ -95,20 +97,22 @@ Photo references include [Malachowsky Hall](https://research.med.ufl.edu/files/2
 
 ## Geometry and accuracy
 
-- [Gatorville campus data](https://gnv.bitop.dev/data/campus.json) supplies footprints, paths, roads, vegetation, water and sports fields in metres from the northwest corner of the map. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The local adapted dataset is available at [public/campus.json](public/campus.json).
+- [Gatorville campus data](https://gnv.bitop.dev/data/campus.json) supplies footprints, paths, roads, vegetation, water and sports fields in metres from the northwest corner of the original UF section. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The local adapted dataset is available at [public/campus.json](public/campus.json).
 - [UF Campus Map](https://campusmap.ufl.edu/) supplies directory entries. [UF Engineering](https://www.eng.ufl.edu/facilities/hwcoe-buildings-information/hwcoe-building-directory/name/malachowsky-hall/) supplies the Malachowsky Hall construction year. The refresh script compares directory coordinates with mapped centres and drops matched codes displaced by more than 100 metres. The threshold screens for large discrepancies and gives no guarantee about exact outlines or entrances. The [UF building layer](https://tiles.arcgis.com/tiles/IiuFUnlkob76Az9k/arcgis/rest/services/UFColorBasemapStandard/VectorTileServer) was visually compared with the footprint layer across the map.
 - [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) and exterior photos informed manual modelling of the stadium, arena, historic core, Reitz Union and health complex. No satellite or photographic textures are bundled. The stadium uses separate grandstands around a regulation-size field. [UF lists Century Tower at 157 feet](https://news.ufl.edu/2024/08/carillon-player/).
 - Most heights, roof slopes, windows, individual trees and parking details are approximations. Ground surfaces use a coarse map and a 384 m high-resolution inset for close views. The edge and soil bands are a stylized display base. Campus elevation is level. Complex wings and smaller structures can differ from UF records, particularly at Shands. This map is for exploration and does not provide accessible routing or survey measurements.
 
 ## Refresh data
 
-Run `npm run refresh` to refresh both snapshots and rebuild pitched roofs. The scripts use Gatorville, UF, OpenStreetMap and the city canopy service. Use `npm run refresh:city` for the extension. To reuse downloaded inputs, run the following with the [downtown extract](https://api.openstreetmap.org/api/0.6/map.json?bbox=-82.3369,29.6321,-82.315,29.6549), [east extract](https://api.openstreetmap.org/api/0.6/map.json?bbox=-82.3158,29.6321,-82.3005,29.6549) and the 2022 GeoJSON query from [canopy.mjs](canopy.mjs). The remaining eleven OSM extracts follow the order in [gainesville.mjs](gainesville.mjs) and the snapshot’s `meta.source` list.
+Run `npm run refresh` to refresh both snapshots and rebuild pitched roofs. The scripts use Gatorville, UF, OpenStreetMap and the city canopy service. Use `npm run refresh:city` for the extension. To reuse downloaded inputs, run the following with the [downtown extract](https://api.openstreetmap.org/api/0.6/map.json?bbox=-82.3369,29.6321,-82.315,29.6549), [east extract](https://api.openstreetmap.org/api/0.6/map.json?bbox=-82.3158,29.6321,-82.3005,29.6549) and the 2022 GeoJSON query from [canopy.mjs](canopy.mjs). The remaining seventeen OSM extracts follow the order in [gainesville.mjs](gainesville.mjs) and the snapshot’s `meta.source` list.
 
 ```sh
 npm run refresh:city -- /path/to/map.json /path/to/east.json /path/to/allcover.geojson \
   /path/to/duck.json /path/to/north.json /path/to/edge.json /path/to/nw16.json /path/to/ne16.json \
   /path/to/nw23.json /path/to/ne23.json /path/to/east23.json /path/to/eastArcher.json \
-  /path/to/archer.json /path/to/southMain.json
+  /path/to/archer.json /path/to/southMain.json \
+  /path/to/westNorth.json /path/to/westCenter.json /path/to/butler.json \
+  /path/to/archer34.json /path/to/south34.json /path/to/se34.json
 node check-geometry.mjs
 node check-routes.mjs
 node check-traffic.mjs

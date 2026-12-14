@@ -63,6 +63,24 @@ export function cityWall(b, v, u, front, wall, roof, box, tri) {
       [0, 0],
     ])
   }
+  if (form === 'eastCampus') {
+    const office=b.id===429782813 || b.id===860418642
+    const laboratory=b.id===860275510 || b.id===864505916
+    const bays=Math.max(1,Math.round(len/4.7))
+    face(office && len>=4 ? 1 : laboratory ? 10 : 6,0,h,bays,b.lv)
+    if(b.id===860418646&&len>9) {
+      for(let i=0;i<bays;i++) {
+        panel((i+.5)/bays,2.4,len/bays*.72,1.84,.17,'#41576a')
+        panel((i+.5)/bays,2.4,.08,1.84,.19,'#e4ded3')
+      }
+    }
+    band(h,.35,.38,'#cec9b9')
+    if(office){
+      for(let f=1;f<b.lv;f++) band(h*f/b.lv,.14,.25,'#d2c5b1')
+      for(let i=0;i<=bays;i++)panel(i/bays,h/2,.3,h,.29,'#844337')
+    }
+    return
+  }
   if (form === 'civic') return civicWall(b, v, u, wall, face, box)
   if(form==='theatreBlock')return theatreWall(b,v,u,wall,face,box,tri)
   if (form === 'hub') {

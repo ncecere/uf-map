@@ -1,4 +1,4 @@
-import { mapWidth } from './world.js'
+import { mapEast } from './world.js'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 const browser = await chromium.launch({
@@ -227,7 +227,7 @@ try {
   await page.click('#layers')
   await page.locator('#inset').click()
   await page.goto(
-    (process.env.MAP_URL || 'http://localhost:5173') + '/?x=' + (mapWidth - 77) + '&z=850&span=490&t=14',
+    (process.env.MAP_URL || 'http://localhost:5173') + '/?x=' + (mapEast - 77) + '&z=850&span=490&t=14',
   )
   await page.waitForSelector('#loading', { state: 'detached' })
   await page.waitForTimeout(500)

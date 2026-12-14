@@ -2,7 +2,7 @@ import { deckHeight } from './overpass.js'
 import assert from 'node:assert/strict'
 import campus from './public/campus.json' with { type: 'json' }
 import district from './public/gainesville.json' with { type: 'json' }
-import { combine, width, depth, margin, mapNorth } from './world.js'
+import { combine, width, depth, margin, mapWest, mapNorth } from './world.js'
 import { traffic } from './traffic.js'
 
 const data = combine(campus, district)
@@ -120,9 +120,9 @@ for (let frame = 0; frame < 3600; frame++) {
   cars.actors.forEach(({ x, z, angle, e, dir, bus }, i) => {
     const r = bus ? 5.6 : 2.75
     assert.ok(
-      x - r >= -margin &&
+      x - r >= mapWest - margin &&
         z - r >= mapNorth - margin &&
-        x + r <= width - margin &&
+        x + r <= mapWest + width - margin &&
         z + r <= mapNorth + depth - margin,
     )
 

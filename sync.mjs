@@ -1,3 +1,4 @@
+import { project } from './world.js'
 import { writeFile } from 'node:fs/promises'
 const get = async (url) => {
   const r = await fetch(url)
@@ -12,10 +13,8 @@ let matched = 0
 for (const b of data.buildings) {
   const r = directory.get(b.uf)
   if (!r) continue
-  const distance = Math.hypot(
-    ((r.LON + 82.3745) * 3676.5) / 0.038 - b.cx,
-    ((29.6545 - r.LAT) * 2432.6) / 0.022 - b.cy,
-  )
+  const [x, y] = project(r.LON, r.LAT)
+  const distance = Math.hypot(x - b.cx, y - b.cy)
   if (distance > 100) {
     delete b.uf
     delete b.ab

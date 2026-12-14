@@ -4,6 +4,8 @@
 !style.css
 !*.js
 !guide.json
+!assets/
+!assets/*.glb
 !public/
 !network/
 !nginx.conf

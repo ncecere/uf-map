@@ -1,3 +1,8 @@
+import { footprintLayer } from './footprints.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import stackUrl from './assets/kelly-stack.glb?url'
+import columnUrl from './assets/hippodrome-column.glb?url'
+import { combine, mapWidth, mapDepth,mapNorth,mapSouth,inCampus, project, unproject } from './world.js'
 import { placeSearch } from './search'
 import { instructions } from './turns'
 import { createElement } from 'lucide'
@@ -86,18 +91,23 @@ sun.shadow.bias = -0.00036
 scene.add(sun, sun.target, sky)
 scene.background = new T.Color('#b4d9cd')
 const gators = new Image()
+const ufLogo = new Image()
+ufLogo.src = '/uf-logo.png'
 gators.src = '/gators.webp'
 // Canvas signs capture fonts at draw time, so wait for the local faces before baking.
-const [data, layers] = await Promise.all([
+const [campus, district, layers, portico, kelly] = await Promise.all([
   fetch('/campus.json').then((r) => r.json()),
+  fetch('/gainesville.json').then((r) => r.json()),
   fetch('/layers.json').then((r) => r.json()),
+  new GLTFLoader().loadAsync(columnUrl),
+  new GLTFLoader().loadAsync(stackUrl),
   gators.decode(),
-  $('.brand img').decode(),
+  ufLogo.decode(),
   document.fonts.load('700 24px "IBM Plex Sans"'),
   document.fonts.load('900 76px Anybody'),
   document.fonts.load('700 46px "Source Serif 4"'),
 ])
-const { mesh, owners, treeFocus } = city(scene, data, gators)
+const data = combine(campus, district)
 const byId = (id) => data.buildings.find((b) => b.id === id)
 const areas = data.areas
   .filter((a) => a.n)
@@ -113,6 +123,16 @@ const areas = data.areas
       cy: (Math.min(...zs) + Math.max(...zs)) / 2,
     }
   })
+const downtown = areas.find((a) => a.n === 'Bo Diddley Plaza')
+const depot = areas.find((a) => a.n === 'Depot Park')
+const { treeFocus } = city(scene, data, {
+  gators,
+  ufLogo,
+  porticoColumn: portico.scene.getObjectByName('column').geometry,
+  stack: kelly.scene.getObjectByName('stack').geometry,
+  depot,
+  areas,
+})
 const landmarks = [
   [data.stadiums[0], 'Ben Hill Griffin Stadium', 'trophy'],
   [byId(66), 'Century Tower', 'tower-control'],
@@ -137,7 +157,62 @@ const landmarks = [
   [byId(1867), 'Harn Museum of Art', 'landmark'],
   [data.stadiums[2], 'Pressly Stadium', 'trophy'],
   [data.stadiums[5], 'Condron Ballpark', 'trophy'],
+  [downtown, 'Bo Diddley Plaza', 'landmark'],
+  [depot, 'Depot Park', 'trees'],
+  [byId(1014631703), 'Kelly Generating Station', 'building-2'],
+  [byId(418780990), 'Rosa Parks Downtown Station', 'map-pin'],
+  [byId(388814161), 'Hippodrome State Theatre', 'landmark'],
+  [byId(918765377), 'Cade Museum', 'landmark'],
+  [byId(556035965), 'Historic Gainesville Depot', 'building-2'],
+  [byId(388813366), 'Seagle Building', 'building-2'],
+  [byId(388814455), 'Headquarters Library', 'book-open'],
+  [byId(388813361), 'Gainesville City Hall', 'landmark'],
+  [byId(388813373), 'Federal Courthouse', 'landmark'],
+  [byId(388814456), 'Family & Civil Justice Center', 'landmark'],
+  [byId(436585188), 'Matheson History Museum', 'landmark'],
+  [byId(1873), 'The Standard', 'building-2'],
+  [byId(970236147), "Satchel’s Pizza", 'utensils'],
+  [byId(756768281), 'Ingenuity', 'building-2'],
+  [byId(435066979), 'Ward’s Supermarket', 'map-pin'],
+  [byId(756373321), 'Plaza Verde', 'map-pin'],
+  [byId(388814458), 'Ayers Building', 'building-2'],
+  [byId(363163143), 'Infinity Hall', 'graduation-cap'],
+  [byId(468900220), 'UF Innovate | The Hub', 'graduation-cap'],
+  [byId(1010362423), 'Fire Station 1', 'building-2'],
+  [byId(1013079576), 'The Lynx Books', 'book-open'],
+  [byId(1006233622), 'South Main Station', 'building-2'],
+  [byId(1013620403), 'Cotton Club Museum', 'landmark'],
+  [byId(1089883616), 'Wawa', 'map-pin'],
+  [byId(1012637587),'School Board Administration Annex','graduation-cap'],
+  [byId(1020855865),'Eastside Baptist Church','landmark'],
+  [byId(8000000001),'Shell','map-pin'],
+  [areas.find(a=>a.n==='Tom Petty Park'),'Tom Petty Park','trees'],
+  [byId(441826027),'Gainesville High School','graduation-cap'],
+  [areas.find(a=>a.n==='Howard W Bishop Middle School'),'Howard Bishop Middle School','graduation-cap'],
+  [areas.find(a=>a.n==='W A Metcalfe Elementary School'),'Metcalfe Elementary School','graduation-cap'],
+  [areas.find(a=>a.n==='Westwood Middle School'),'Westwood Middle School','graduation-cap'],
+  [areas.find(a=>a.n==='Duckpond'),'Duckpond','trees'],
+  [byId(1011570140),'Historic Thomas Center','landmark'],
+  [byId(1013313784),'A. Quinn Jones House','landmark'],
+  [byId(762661444),'Cypress and Grove','map-pin'],
+  [byId(1015613292),'MLK Multipurpose Center','building-2'],
+  [areas.find(a=>a.n==='Reserve Park'),'Reserve Park','trees'],
+  [areas.find(a=>a.n==='Westside Recreation Center'),'Westside Recreation Center','trophy'],
+  [areas.find(a=>a.way===474067248),'Citizens Field','trophy'],
+  [byId(632653590), 'Walgreens', 'map-pin'],
+  [byId(1089883633), 'Waffle House', 'utensils'],
+  [areas.find((a) => a.n === 'Springhill Park'), 'Springhill Park', 'trees'],
+  [areas.find((a) => a.n === 'Joseph Williams Elementary School'), 'Williams Elementary', 'graduation-cap'],
+  [areas.find((a) => a.n === 'Abraham Lincoln Middle School'), 'Lincoln Middle School', 'graduation-cap'],
+  [areas.find((a) => a.n === 'T.B. McPherson Recreation Complex'), 'T.B. McPherson Park', 'trees'],
+  [areas.find((a) => a.n === 'B’Nai Israel Cemetery'), 'B’nai Israel Cemetery', 'map-pin'],
+  [areas.find((a) => a.n === 'Mount Moriah Baptist Church'), 'Mount Moriah Baptist Church', 'landmark'],
 ]
+downtown.an = 'Downtown Gainesville'
+downtown.access = [4930, 350]
+depot.access = [4950, 1090]
+// Prioritize city destinations in search and when labels overlap.
+landmarks.sort(([a], [b]) => Number(!inCampus(b.cx,b.cy)) - Number(!inCampus(a.cx,a.cy)))
 for (const [b, title, symbol] of landmarks) Object.assign(b, { title, symbol })
 const places = [
   ...new Set([
@@ -151,9 +226,7 @@ const stops = new Map()
 for (const item of guide.landmarks) {
   const found = places
     .filter((b) => b.n && item.match?.includes(b.n))
-    .sort(
-      (a, b) => Math.hypot(a.cx - item.x, a.cy - item.y) - Math.hypot(b.cx - item.x, b.cy - item.y),
-    )[0]
+    .sort((a, b) => Math.hypot(a.cx - item.x, a.cy - item.y) - Math.hypot(b.cx - item.x, b.cy - item.y))[0]
   const place = found || { id: item.key, n: item.title, cx: item.x, cy: item.y, h: 3, a: 40 }
   if (!found) places.push(place)
   place.guideName = item.title
@@ -164,8 +237,34 @@ const routes = guide.tours.map((t) => ({
   label: t.label,
   stops: t.stops.map((k) => stops.get(k)).filter(Boolean),
 }))
+routes.unshift(
+  {
+    label: 'Downtown to Depot Park',
+    stops: [
+      byId(388813366),
+      downtown,
+      byId(388814161),
+      byId(1013079576),
+      byId(1006233622),
+      byId(556035965),
+      depot,
+      byId(918765377),
+    ],
+  },
+  {
+    label: 'East Gainesville',
+    stops: [
+      byId(436585188),
+      byId(1013620403),
+      ...['Springhill Park', 'T.B. McPherson Recreation Complex', 'Andrew R. Mickle, Sr. Pool'].map((name) =>
+        areas.find((a) => a.n === name),
+      ),
+    ],
+  },
+)
+for (const r of routes.slice(0, 2)) for (const b of r.stops) stops.set('city-' + b.id, b)
 let route = routes[0]
-const title = (b) => b.title || b.ufn || b.n || 'Campus building'
+const title = (b) => b.title || b.ufn || b.n || 'Building'
 const key = (b) => String(b.id ?? b.n)
 let saved = JSON.parse(localStorage.getItem('uf-saved') || '[]')
 saved = saved.map((k) => areas.find((a) => a.legacy === k)?.id ?? k)
@@ -306,6 +405,7 @@ function share(b, el, journey) {
     if (avoidSteps) url.searchParams.set('avoidSteps', '1')
   }
   if (b) url.searchParams.set('b', key(b))
+  if (b && inspecting) url.searchParams.set('close', '1')
   if (touring) url.searchParams.set('tour', route.label)
   if (!journey)
     for (const k of ['x', 'z', 'span', 'angle', 'tilt', 'elevation'])
@@ -407,10 +507,10 @@ function choose(b, tour = false) {
       !composite && b.yr ? 'Built ' + b.yr : '',
     ]
       .filter(Boolean)
-      .join(' · ') || 'University of Florida · Gainesville'
+      .join(' · ') || (!inCampus(b.cx,b.cy) ? 'Gainesville, Florida' : 'University of Florida · Gainesville')
   if (tour) {
     const select = document.createElement('select')
-    select.ariaLabel = 'Campus tour route'
+    select.ariaLabel = 'Map tour route'
     for (const r of routes) select.add(new Option(r.label, r.label, false, r === route))
     select.onchange = () => {
       route = routes[select.selectedIndex]
@@ -471,20 +571,41 @@ function choose(b, tour = false) {
     button(
       actions,
       'Close-up',
-      '',
+      'close-up',
       () => {
         inspecting = true
-        target.tilt = 0.42
-        target.angle = { 66: 0.68, 110: 1.25, 677: 0.82, 1733: 0.23, 343: -0.07, 337: -0.5 }[b.id] ?? 0.6
-        target.elevation = { 110: 15, 343: 8 }[b.id] ?? (b.h || 28) * 0.45
+        target.tilt = b.model === 'stage' ? 0.24 : 0.42
+        target.angle =
+          { kelly: -0.54, hippodrome: 3.04, seagle: -0.42, stage: 0.23, depot: -2.6, cade: -1.99 }[b.model] ??
+          {
+            66: 0.68,
+            110: 1.25,
+            677: 0.82,
+            1733: 0.23,
+            343: -0.07,
+            337: -0.5,
+            1013079576: -1.95,
+            468900220: -2.79,
+            1089883616: 1.24,
+            1089883633: 1.07,
+            632653590: -0.51,
+            1010362423: -1.94,
+            1006233622: -0.77,
+          }[b.id] ??
+          b.facing ??
+          0.6
+        target.elevation =
+          { 110: 15, 343: 8, 918765377: 7, 388813366: 11, 388814161: 5 }[b.id] ?? (b.h || 28) * 0.45
         const extent = Math.max(
-          { 110: 68, 1733: 81, 343: 44, 677: 120 }[b.id] || 38,
+          { kelly: 164, depot: 74, seagle: 76, cade: 53, stage: 32, hippodrome: 39 }[b.model] ||
+            { 110: 68, 1733: 81, 343: 44, 677: 120 }[b.id] ||
+            38,
           Math.sqrt(b.a || 100) * 0.94,
           (b.h || 28) * 1.43,
         )
         target.span = Math.max(extent, (extent * 1.4 * innerHeight) / innerWidth)
-        target.x = b.cx
-        target.z = b.cy
+        target.x = b.id === 1013079576 && inspecting ? 4809 : b.cx
+        target.z = b.id === 1013079576 && inspecting ? 904 : b.cy
         panel.hidden = true
         back.hidden = false
         back.textContent = '← ' + title(b)
@@ -543,7 +664,7 @@ function showList(savedOnly) {
   close()
   if (active) return
   ctrl.classList.add('active')
-  heading(savedOnly ? 'Saved places' : 'Campus landmarks')
+  heading(savedOnly ? 'Saved places' : 'Gainesville landmarks')
   list(panel, savedOnly ? places.filter((b) => saved.includes(key(b))) : landmarks.map((l) => l[0]))
 }
 $('#places').onclick = () => showList(false)
@@ -591,7 +712,22 @@ document.addEventListener('pointerdown', (e) => {
   if (!e.target.closest('header')) results.hidden = true
   if (!e.target.closest('#options,#layers')) $('#options').hidden = true
 })
+function compareArea() {
+  const [lon, lat] = unproject(view.x, view.z).map((v) => v.toFixed(6))
+  const zoom = Math.min(
+    21,
+    Math.max(12, Math.round(Math.log2((156543 * Math.cos((lat * Math.PI) / 180) * innerHeight) / view.span))),
+  )
+  const google = 'https://www.google.com/maps/@?api=1&'
+  $('#referenceOsm').href = 'https://www.openstreetmap.org/#map=' + Math.min(19, zoom) + '/' + lat + '/' + lon
+  $('#referenceAerial').href =
+    google + 'map_action=map&basemap=satellite&zoom=' + zoom + '&center=' + lat + '%2C' + lon
+  $('#referenceStreet').href = google + 'map_action=pano&viewpoint=' + lat + '%2C' + lon
+}
+$('#compare').ontoggle = compareArea
 $('#layers').onclick = () => {
+  $('#compare').hidden = !!(selected?.private || activeTrip?.private)
+  compareArea()
   $('#share').disabled = !!(selected?.private || activeTrip?.private)
   $('#options').hidden = !$('#options').hidden
   dirty = true
@@ -607,15 +743,24 @@ $('#trees').onchange = (e) => {
 }
 const move = life(scene, data)
 const activity = $('#activity')
-activity.checked = !matchMedia('(prefers-reduced-motion: reduce)').matches
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+activity.checked = !reducedMotion.matches
 activity.onchange = () => (dirty = true)
-const home = () => ({
+const campusView = () => ({
   x: innerWidth < 700 ? 2500 : 2600,
   z: innerWidth < 700 ? 510 : 535,
   elevation: 0,
   angle: 0.58,
   tilt: 0.76,
   span: Math.max(510, Math.min(740, (850 * innerHeight) / innerWidth)),
+})
+const home = () => ({
+  x: 4875,
+  z: 618,
+  elevation: 0,
+  angle: 0.22,
+  tilt: 0.79,
+  span: innerWidth < 700 ? 765 : 715,
 })
 let view = home(),
   target = home()
@@ -641,12 +786,26 @@ $('#plan').onclick = () => {
     target.tilt = Math.PI / 2
   }
 }
-const zoom = (f) =>
-  (target.span = T.MathUtils.clamp(
-    target.span * f,
-    32,
-    Math.max(3400, (4510 * innerHeight) / innerWidth),
-  ))
+const drawFootprints = footprintLayer(data, $('#outlines'))
+function showFootprints(enabled){
+  $('#footprints').checked=enabled
+  $('#outlines').hidden=$('#outlineKey').hidden=!enabled
+  if(enabled){
+    if(target.tilt<=1.54) lastOrbit={angle:target.angle,tilt:target.tilt}
+    target.angle=Math.round(target.angle/(Math.PI*2))*Math.PI*2
+    target.tilt=Math.PI/2
+    $('#options').hidden=true
+  }
+  dirty=true
+}
+$('#footprints').onchange=e=>showFootprints(e.target.checked)
+$('#outlineKey').onclick=()=>showFootprints(false)
+const overviewSpan = () =>
+  Math.max(
+    (mapWidth * 0.25 + mapDepth) * 0.85,
+    ((mapWidth + mapDepth * 0.25) * 1.06 * innerHeight) / innerWidth,
+  )
+const zoom = (f) => (target.span = T.MathUtils.clamp(target.span * f, 32, overviewSpan() * 1.1))
 $('#plus').onclick = () => zoom(0.7)
 $('#minus').onclick = () => zoom(1 / 0.7)
 const pointers = new Map()
@@ -696,8 +855,7 @@ canvas.onpointermove = (e) => {
     const before = [...pointers.values()]
     const after = before.map((p) => (p === prev ? e : p))
     const vector = ([p, q]) => new T.Vector2(p.clientX - q.clientX, p.clientY - q.clientY)
-    if (!gesture)
-      gesture = { initial: before, span: target.span, angle: target.angle, tilt: target.tilt }
+    if (!gesture) gesture = { initial: before, span: target.span, angle: target.angle, tilt: target.tilt }
     const a = vector(gesture.initial),
       b = vector(after)
     const vertical = after.map((p, i) => p.clientY - gesture.initial[i].clientY)
@@ -710,11 +868,9 @@ canvas.onpointermove = (e) => {
         Math.abs(vertical[0] - vertical[1]) < Math.abs(dyMean)
       )
         gesture.mode = 'tilt'
-      else if (Math.abs(a.length() - b.length()) > 12 || Math.abs(rotation) > 0.13)
-        gesture.mode = 'pinch'
+      else if (Math.abs(a.length() - b.length()) > 12 || Math.abs(rotation) > 0.13) gesture.mode = 'pinch'
     }
-    if (gesture.mode === 'tilt')
-      target.tilt = T.MathUtils.clamp(gesture.tilt + dyMean * 0.006, 0.19, 1.48)
+    if (gesture.mode === 'tilt') target.tilt = T.MathUtils.clamp(gesture.tilt + dyMean * 0.006, 0.19, 1.48)
     if (gesture.mode === 'pinch') {
       target.span = gesture.span
       zoom(a.length() / Math.max(1, b.length()))
@@ -735,13 +891,13 @@ canvas.onpointerup = (e) => {
   else close()
 }
 let lastHover = 0
-const pickables = [mesh, ...scene.children.filter((o) => o.userData.owners)]
+const pickables = scene.children.filter((o) => o.userData.owners)
 const resolver = new Map(places.map((b) => [b.id, b]))
 function pick(e) {
   const ray = new T.Raycaster()
   ray.setFromCamera({ x: (e.clientX / innerWidth) * 2 - 1, y: 1 - (e.clientY / innerHeight) * 2 }, cam)
   for (const h of ray.intersectObjects(pickables, false)) {
-    const b = h.object === mesh ? owners[h.faceIndex] : h.object.userData.owners[h.instanceId]
+    const b = h.object.userData.owners[h.instanceId ?? h.faceIndex]
     if (!b) continue
     const place = stops.get(b.id) || resolver.get(b.id)
     return b.n || b.ufn || b.title ? b : place?.n ? place : null
@@ -772,11 +928,7 @@ window.onkeydown = (e) => {
       rows[current]?.classList.remove('active')
       const next =
         rows[
-          e.key === 'ArrowDown'
-            ? (current + 1) % rows.length
-            : current <= 0
-              ? rows.length - 1
-              : current - 1
+          e.key === 'ArrowDown' ? (current + 1) % rows.length : current <= 0 ? rows.length - 1 : current - 1
         ]
       next.classList.add('active')
       next.scrollIntoView({ block: 'nearest' })
@@ -792,14 +944,11 @@ window.onkeydown = (e) => {
   }
   if (e.key === '+' || e.key === '=') zoom(0.75)
   if (e.key === '-') zoom(1.33)
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
-    target.angle += e.key === 'ArrowLeft' ? -0.24 : 0.24
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') target.angle += e.key === 'ArrowLeft' ? -0.24 : 0.24
   if (e.key === 'Home') reset()
 }
 window.onresize = () => {
-  renderer.setPixelRatio(
-    Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.4 : 1.75),
-  )
+  renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.4 : 1.75))
   renderer.setSize(innerWidth, innerHeight, false)
   if (activeTrip?.result) fitTrip(activeTrip.result)
   dirty = true
@@ -809,6 +958,7 @@ icons()
 let labelsPainted = false
 function draw(dt) {
   const { x, z, angle, tilt, span } = view
+  if (!$('#options').hidden && $('#compare').open) compareArea()
   const w = (span * innerWidth) / innerHeight
   const reach = Math.max(3600, (span * 0.55) / Math.tan(tilt) + 600)
   Object.assign(cam, {
@@ -842,6 +992,8 @@ function draw(dt) {
   scene.fog.far = 4100 + Math.max(480, span * 2.1)
   move(dt, cam, view, activity.checked)
   renderer.render(scene, cam)
+  if(!$('#outlines').hidden && target.tilt<1.54)showFootprints(false)
+  drawFootprints(cam)
   if (!dirty && labelsPainted) return
   labelsPainted = true
   const overhead = target.tilt > 1.54
@@ -873,7 +1025,7 @@ function draw(dt) {
       const { el, b } = pin
       const p = new T.Vector3(
         b.cx,
-        b.id === 1 ? 29 : (b.h ?? (b === data.stadiums[0] ? 42 : 1)),
+        b.id === 1 ? 29 : b.id===1011570140?11.5:(b.h ?? (b === data.stadiums[0] ? 42 : 1)),
         b.cy,
       ).project(cam)
       const left = ((1 + p.x) * innerWidth) / 2,
@@ -915,25 +1067,17 @@ function tick() {
     blend = 1 - Math.exp(-Math.min(300, now - previous) / 105)
   const elapsed = Math.min(0.5, (now - previous) / 1000)
   previous = now
-  target.x = T.MathUtils.clamp(target.x, 0, 3677)
-  target.z = T.MathUtils.clamp(target.z, 0, 2433)
+  target.x = T.MathUtils.clamp(target.x, 0, mapWidth)
+  target.z = T.MathUtils.clamp(target.z, mapNorth, mapSouth)
   for (const k in view) {
     const diff = target[k] - view[k]
     if (diff !== 0) {
-      view[k] = Math.abs(diff) < 0.0001 ? target[k] : view[k] + diff * blend
+      view[k] = reducedMotion.matches || Math.abs(diff) < 0.0001 ? target[k] : view[k] + diff * blend
       dirty = true
     }
   }
   const extent =
-    view.span < 170
-      ? 240
-      : view.span < 360
-        ? 525
-        : view.span < 850
-          ? 810
-          : view.span < 1500
-            ? 1500
-            : 2550
+    view.span < 170 ? 240 : view.span < 360 ? 525 : view.span < 850 ? 810 : view.span < 1500 ? 1500 : 2550
   const refresh =
     shadowExtent !== extent ||
     Math.abs(view.x - shadowX) > extent * 0.2 ||
@@ -992,14 +1136,14 @@ function stamp(b) {
 $('#passport').onclick = () => {
   $('#options').hidden = true
   close()
-  heading('Campus passport')
+  heading('Gainesville passport')
   const p = document.createElement('p')
   p.textContent =
     visited.size +
     ' of ' +
     stops.size +
     ' places discovered · ' +
-    (visited.size >= 50 ? 'Campus expert' : visited.size >= 10 ? 'Campus explorer' : 'New arrival')
+    (visited.size >= 50 ? 'Gainesville expert' : visited.size >= 10 ? 'Gainesville explorer' : 'New arrival')
   panel.append(p)
   for (const r of routes) {
     const count = r.stops.filter((b) => [...stops].some(([id, v]) => v === b && visited.has(id))).length
@@ -1036,14 +1180,51 @@ $('#game').onchange = (e) => {
   scene.getObjectByName('gameDay').visible = e.target.checked
   dirty = true
 }
+for (const [selector, x, z, span] of [
+  ['#sixteenth',5200,-1190,490],
+  ['#duckpond',5220,-310,530],
+  ['#east', 6310, 880, 1050],
+  ['#innovation', 4040, 524, 240],
+]) {
+  $(selector).onclick = () => {
+    reset()
+    $('#options').hidden = true
+    Object.assign(target, { x, z, span: Math.max(span, (span * innerHeight) / innerWidth), angle: 0.16 })
+  }
+}
+$('#campus').onclick = () => {
+  reset()
+  $('#options').hidden = true
+  target = campusView()
+}
+$('#downtown').onclick = () => {
+  reset()
+  $('#options').hidden = true
+  Object.assign(target, {
+    x: downtown.cx,
+    z: 475,
+    span: Math.max(620, (680 * innerHeight) / innerWidth),
+    angle: 0.34,
+  })
+}
+$('#depot').onclick = () => {
+  reset()
+  $('#options').hidden = true
+  Object.assign(target, {
+    x: 4960,
+    z: 1150,
+    span: Math.max(650, (660 * innerHeight) / innerWidth),
+    angle: 0.21,
+  })
+}
 $('#overview').onclick = () => {
   reset()
   $('#options').hidden = true
   Object.assign(target, {
-    x: 1838,
-    z: 1216,
-    span: Math.max(3210, (4510 * innerHeight) / innerWidth),
-    angle: 0.48,
+    x: mapWidth / 2,
+    z: mapNorth+mapDepth / 2,
+    span: overviewSpan(),
+    angle: 0.25,
     tilt: 0.72,
   })
 }
@@ -1060,16 +1241,15 @@ $('#locate').onclick = () => {
   icons()
   const p = document.createElement('p')
   panel.append(p)
-  p.textContent = 'Locating you on campus…'
+  p.textContent = 'Locating you…'
   const fail = () => (p.textContent = 'Location unavailable. Check browser permissions and try again.')
   if (!navigator.geolocation) return fail()
   navigator.geolocation.getCurrentPosition(
     ({ coords: c }) => {
       if (!p.isConnected || panel.hidden) return
-      const cx = ((c.longitude + 82.3745) * 3676.5) / 0.038,
-        cy = ((29.6545 - c.latitude) * 2432.6) / 0.022
-      if (cx < 0 || cx > 3677 || cy < 0 || cy > 2433) {
-        p.textContent = 'Your position is outside the campus map.'
+      const [cx, cy] = project(c.longitude, c.latitude)
+      if (cx < 0 || cx > mapWidth || cy < mapNorth || cy > mapSouth) {
+        p.textContent = 'Your position is outside the map.'
         return
       }
       const access = [...data.stadiums, ...data.buildings].find(
@@ -1104,11 +1284,12 @@ const shared = !activeTrip && places.find((b) => key(b) === params.get('b'))
 if (shared) {
   route = routes.find((r) => r.label === params.get('tour') && r.stops.includes(shared)) || routes[0]
   choose(shared, route.label === params.get('tour') && route.stops.includes(shared))
+  if (params.get('close') === '1') panel.querySelector('.close-up')?.click()
 }
 for (const [k, min, max] of [
-  ['x', 0, 3677],
-  ['z', 0, 2433],
-  ['span', 32, 15000],
+  ['x', 0, mapWidth],
+  ['z', mapNorth, mapSouth],
+  ['span', 32, Math.max(15000, overviewSpan() * 1.1)],
   ['angle', -100, 100],
   ['tilt', 0.19, Math.PI / 2],
   ['elevation', 0, 100],
@@ -1116,6 +1297,7 @@ for (const [k, min, max] of [
   if (!activeTrip && params.has(k) && Number.isFinite(+params.get(k)))
     target[k] = T.MathUtils.clamp(+params.get(k), min, max)
 }
+if(params.get('outlines')==='1')showFootprints(true)
 Object.assign(view, target)
 tick()
 $('#loading').remove()

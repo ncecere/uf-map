@@ -1,3 +1,21 @@
+import { mainStreet } from './main-street.js'
+import { satchels } from './satchels.js'
+import { midtown } from './midtown.js'
+import { nw13 } from './nw13.js'
+import { south } from './innovation-south.js'
+import { duckpond } from './duckpond.js'
+import { archer } from './archer.js'
+import { innovation } from './innovation.js'
+import { civicRoof } from './civic-center.js'
+import { theatreRoof } from './theatre.js'
+import { ghs } from './ghs.js'
+import { thomas } from './thomas.js'
+import { eastCorner } from './east-corner.js'
+import { southMain } from './southmain.js'
+import { cityFinish, cityWall } from './streetscape.js'
+import { districtStructure, depotPark, mcPherson, micklePool } from './district'
+import { downtown } from './downtown'
+import { campusEast } from './world.js'
 import { roofUnits } from './equipment.js'
 import { monuments } from './monuments'
 import { fixtures, plaza } from './fixtures'
@@ -8,7 +26,8 @@ import { architecture } from './materials'
 import { ground } from './ground'
 import { landmarks } from './landmarks'
 
-export function city(scene, data, gators) {
+const custom = { mainStreet, satchels, innovation, innovationSouth: south, midtown, nw13, archer }
+export function city(scene, data, { gators, ufLogo, porticoColumn, stack, depot, areas }) {
   let seed = 927
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
   const batches = new Map(),
@@ -22,12 +41,15 @@ export function city(scene, data, gators) {
     batches.get(key).items.push([x, y, z, w, h, d, c, a, owner])
   }
   const box = (...args) => instance(cube, ...args)
-  function tree(x, z) {
-    const r = 3.25 + random() * 4.25
+  function tree(x, z, scale = 1, sampled = false) {
+    // Keep each crown stable as neighboring blocks are refreshed.
+    let local = Math.imul(Math.round(x * 10), 73856093) ^ Math.imul(Math.round(z * 10), 19349663)
+    const random = () => (local = (Math.imul(local, 1664525) + 1013904223) >>> 0) / 4294967296
+    const r = (sampled ? 4.2 + random() * 2.25 : 3.25 + random() * 4.25) * scale
     const hue = ['#529d52', '#72a84e', '#37895c', '#83ad47', '#45894b', '#388d6a', '#79ae50'][
       Math.floor(random() * 7)
     ]
-    if (x > 2100 && z < 1000 && r < 3.81 && (x + z) % 3 < 1.6) {
+    if (x > 2100 && x <= campusEast && z >= 0 && z < 1000 && r < 3.81 && (x + z) % 3 < 1.6) {
       const h = 10 + r
       instance(trunk, x, h / 2, z, 0.44, h, 0.44, '#98745a')
       for (let i = 0; i < 10; i++) {
@@ -50,7 +72,7 @@ export function city(scene, data, gators) {
     }
     const tall = random() < 0.19
     const height = r * (tall ? 1.96 : r > 5.5 ? 1.26 : 1.53)
-    instance(trunk, x, height * 0.48, z, 1, height, 1, '#77543d')
+    instance(trunk, x, height * 0.48, z, scale, height, scale, '#77543d')
     instance(leaf, x, height, z, r * 0.89, r * (tall ? 1.43 : 0.86), r * 0.93, hue, random() * 6)
     if (!tall && r > 4.5) {
       for (let j = 0; j < 3; j++) {
@@ -71,15 +93,16 @@ export function city(scene, data, gators) {
   }
   ground(scene, data, tree, box, random)
   lamps(scene, data, box, random)
-  const bays = [],
-    pos = [],
-    colors = [],
-    owners = [],
-    color = new T.Color()
+  // Cull building surfaces outside the current view, as we do for instanced details.
+  const surfaces = new Map()
+  const color = new T.Color()
   function tri(a, b, c, paint, kind = 0, uv = null) {
+    const key = Math.floor(a[0] / 512) + ':' + Math.floor(a[2] / 512)
+    if (!surfaces.has(key)) surfaces.set(key, { bays: [], pos: [], colors: [], owners: [] })
+    const { bays, pos, colors, owners } = surfaces.get(key)
     for (let j = 0; j < 3; j++) {
       const p = [a, b, c][j]
-      bays.push(uv ? uv[j][0] : p[0] / 5, uv ? uv[j][1] : p[2] / 5, kind, owner.id || 0)
+      bays.push(uv ? uv[j][0] : p[0] / 5, uv ? uv[j][1] : p[2] / 5, kind, (Number(owner.id) || 0) % 65536)
     }
     pos.push(...a, ...b, ...c)
     color.set(paint)
@@ -94,6 +117,53 @@ export function city(scene, data, gators) {
   for (const b of data.buildings) {
     if ([1852, 337, 754].includes(b.id) || b.k === 'no') continue
     owner = b
+    if (b.duck) duckpond(b, box, tri)
+    const render = custom[b.form]
+    if (render) {
+      render(b, box, tri)
+      continue
+    }
+    if (b.form === 'civic') civicRoof(b, box, instance, tri, quad)
+    if (b.form === 'theatreBlock' || b.id === 388814457) theatreRoof(b, box)
+    // The open shade structures at Bishop and Metcalfe have no perimeter walls.
+    if (b.id === 9500000003 || b.id === 9500000007) {
+      const p = b.p[0]
+      for (let i = 0; i < p.length; i += 2) box(p[i], b.h / 2, p[i + 1], 0.24, b.h, 0.24, '#465e78')
+      const w = Math.abs(p[0] - p[4]),
+        d = Math.abs(p[1] - p[5])
+      box(b.cx, b.h, b.cy, w + 0.5, 0.32, d + 0.5, b.roof)
+      continue
+    }
+    if (b.id === 8000000001) {
+      const a = -Math.PI / 4
+      box(6104.9, 4.94, 210.7, 21.4, 0.78, 10.1, '#f6efcf', a)
+      box(6104.9, 4.87, 210.7, 21.5, 0.28, 10.2, '#efb324', a)
+      for (const i of [-1, 0, 1]) {
+        box(6104.9 + i * 5, 2.3, 210.7 + i * 5, 0.58, 4.6, 0.58, '#c7c5b8', a)
+        box(6104.9 + i * 5, 0.86, 210.7 + i * 5, 0.96, 1.72, 3.14, '#b34c3b', a)
+      }
+    }
+    if (b.form === 'ghs') ghs(b, box, instance, tri)
+    if (b.form === 'corner') eastCorner(b, box, instance, tri)
+    if (b.form === 'custom') (b.cy < 0 ? thomas : southMain)(b, box, instance, tri)
+    if (b.form === 'awning') {
+      box(3984.8, 3.85, 519.6, 18.7, 0.35, 5.8, '#e2e4e2')
+      for (const dx of [-8, 8]) box(3984.8 + dx, 1.9, 522, 0.25, 3.8, 0.25, '#a7aaad')
+      continue
+    }
+    if (b.form === 'hub') {
+      // Two roof finishes, a glazed atrium and the screened eastern penthouse.
+      box(3985, 14.07, 502.3, 55.8, 0.12, 28.1, '#aaa8a2')
+      box(3999, 14.44, 501.8, 26, 0.66, 8, '#82a5ad')
+      box(4051, 15.45, 502.7, 16, 2.9, 21, '#84949b')
+      for (let j = -2; j <= 2; j++) box(4051, 17, 502.7 + j * 4.1, 16.4, 0.35, 0.42, '#eff0ec')
+    }
+    if (b.model) {
+      if (['hippodrome', 'stage', 'depot', 'seagle', 'cade'].includes(b.model))
+        downtown(b, box, instance, tri, quad, porticoColumn)
+      else districtStructure(b, box, instance, tri, stack)
+      if (b.model !== 'cade' && b.model !== 'kelly') continue
+    }
     const h = { 1: 10, 2: 10, 66: 35, 110: 13, 139: 13, 677: 15 }[b.id] || b.h || 6
     const rings = b.p.map((p) => {
       const ring = []
@@ -103,15 +173,19 @@ export function city(scene, data, gators) {
     const faces = T.ShapeUtils.triangulateShape(rings[0], rings.slice(1))
     const points = rings.flat().map((v) => [v.x, h, v.y])
     const tile = !!b.slope
-    const wall = [2, 66, 110, 677].includes(b.id)
-      ? '#bd674e'
-      : b.id === 1
-        ? '#eddfcb'
-        : b.m === 'brick' || b.hist || b.k === 'dormitory'
-          ? ['#c26a4e', '#cb7458', '#b75c43'][b.id % 3]
-          : ['#f3d9b7', '#e9b48a', '#e8c6a1', '#d98c66'][b.id % 4]
-    const roof =
-      b.id === 85
+    const finish = b.form && cityFinish(b)
+    const wall = finish
+      ? finish[0]
+      : [2, 66, 110, 677].includes(b.id)
+        ? '#bd674e'
+        : b.id === 1
+          ? '#eddfcb'
+          : b.m === 'brick' || b.hist || b.k === 'dormitory'
+            ? ['#c26a4e', '#cb7458', '#b75c43'][b.id % 3]
+            : ['#f3d9b7', '#e9b48a', '#e8c6a1', '#d98c66'][b.id % 4]
+    const roof = finish
+      ? finish[1]
+      : b.id === 85
         ? '#656b70'
         : b.id === 4
           ? '#797b77'
@@ -121,11 +195,18 @@ export function city(scene, data, gators) {
               ? '#7494a8'
               : ['#efe8d6', '#d5d6cd', '#f4f0e5', '#bbbcb9', '#ddd3bf', '#b5bdc0'][b.id % 6]
     if (b.slope && ![4, 85, 343, 110].includes(b.id)) {
-      const pitch = Math.min(0.68, 8 / Math.max(...b.slope.vertices.map((v) => v[2])))
+      const pitch = Math.min(b.form ? 0.42 : 0.68, 8 / Math.max(...b.slope.vertices.map((v) => v[2])))
       const ridge = b.slope.vertices.map(([x, z, r]) => [x, h + pitch * r, z])
-      for (const [i, j, k] of b.slope.triangles) tri(ridge[i], ridge[k], ridge[j], roof, 7)
+      for (const [i, j, k] of b.slope.triangles) tri(ridge[i], ridge[k], ridge[j], roof, b.metal ? 10 : 7)
     } else
-      for (const [i, j, k] of faces) tri(points[i], points[k], points[j], roof, b.rc === 'blue' ? 10 : 9)
+      for (const [i, j, k] of faces)
+        tri(
+          points[i],
+          points[k],
+          points[j],
+          roof,
+          b.rc === 'blue' || (b.form === 'works' && !b.model) ? 10 : 9,
+        )
     for (const ring of rings)
       for (let i = 0; i < ring.length; i++) {
         const v = ring[i],
@@ -134,6 +215,10 @@ export function city(scene, data, gators) {
           dz = u.y - v.y,
           len = Math.hypot(dx, dz)
         if (len < 0.05) continue
+        if (b.form) {
+          cityWall(b, v, u, ring === rings[0] && i === b.front, wall, roof, box, tri)
+          continue
+        }
         const a = -Math.atan2(dz, dx),
           x = (u.x + v.x) / 2,
           z = (u.y + v.y) / 2
@@ -144,10 +229,7 @@ export function city(scene, data, gators) {
         const historic = b.hist || b.slope || [2, 110].includes(b.id)
         const glass = b.id === 343 || b.id === 1733 || b.id === 1 || (b.id === 677 && x > 2604)
         const blank =
-          len < 2.8 ||
-          b.a < 80 ||
-          [66, 139].includes(b.id) ||
-          ['shed', 'roof', 'greenhouse'].includes(b.k)
+          len < 2.8 || b.a < 80 || [66, 139].includes(b.id) || ['shed', 'roof', 'greenhouse'].includes(b.k)
         const kind = blank
           ? 6
           : glass
@@ -229,20 +311,30 @@ export function city(scene, data, gators) {
           : data.buildings.find((b) => b.id === id)
     return owner
   }
+  owner = areas.find((a) => a.n === 'T.B. McPherson Recreation Complex')
+  mcPherson(box, tri)
+  owner = areas.find((a) => a.n === 'Andrew R. Mickle, Sr. Pool')
+  micklePool(box, instance)
+  owner = depot
+  depotPark(box, instance, tri)
   owner = null
   fixtures(scene, box)
   plaza(instance, box, claim)
   monuments(box, instance, claim)
   campus(box, quad, instance, claim)
-  landmarks(scene, box, quad, instance, claim, gators)
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  geo.setAttribute('bay', new T.Float32BufferAttribute(bays, 4))
-  geo.computeVertexNormals()
-  const mesh = new T.Mesh(geo, architecture())
-  mesh.castShadow = mesh.receiveShadow = true
-  scene.add(mesh)
+  landmarks(scene, box, quad, instance, claim, gators, ufLogo)
+  const material = architecture()
+  for (const { pos, colors, bays, owners } of surfaces.values()) {
+    const geo = new T.BufferGeometry()
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+    geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+    geo.setAttribute('bay', new T.Float32BufferAttribute(bays, 4))
+    geo.computeVertexNormals()
+    const mesh = new T.Mesh(geo, material)
+    mesh.userData.owners = owners
+    mesh.castShadow = mesh.receiveShadow = true
+    scene.add(mesh)
+  }
   const treeFocus = { value: new T.Vector4() }
   const foliage = new T.MeshLambertMaterial()
   // Clear the line of sight to the selected facade in close-up mode.
@@ -285,5 +377,5 @@ export function city(scene, data, gators) {
     group.receiveShadow = true
     scene.add(group)
   }
-  return { mesh, owners, treeFocus }
+  return { treeFocus }
 }

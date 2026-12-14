@@ -33,9 +33,7 @@ function lanePoint(e, dir, s, lateral = e.lateral) {
 // Sample the planned lane in metres, independent of the frame rate or the
 // spacing of road vertices. The filter spans both sides of a junction.
 const radius = 10
-const weights = Array.from({ length: radius * 2 + 1 }, (_, i) =>
-  Math.exp(-0.5 * ((i - radius) / 3.4) ** 2),
-)
+const weights = Array.from({ length: radius * 2 + 1 }, (_, i) => Math.exp(-0.5 * ((i - radius) / 3.4) ** 2))
 const total = weights.reduce((a, b) => a + b)
 function trajectory(e, dir, s, random) {
   const raw = [],
@@ -46,9 +44,7 @@ function trajectory(e, dir, s, random) {
       cursor -= e.len
       const choices = e.exits[dir]
       const next =
-        choices.length === 1 || random() < 0.84
-          ? choices[0]
-          : choices[Math.floor(random() * choices.length)]
+        choices.length === 1 || random() < 0.84 ? choices[0] : choices[Math.floor(random() * choices.length)]
       e = next.e
       dir = next.dir
     }
@@ -117,10 +113,7 @@ function move(o, distance, dt) {
     for (let i = 2; i <= 18; i++) {
       const h = Math.atan2(k[i + 1].z - k[i - 1].z, k[i + 1].x - k[i - 1].x)
       const change = Math.abs(Math.atan2(Math.sin(h - prior), Math.cos(h - prior)))
-      curveLimit = Math.min(
-        curveLimit,
-        Math.sqrt((0.88 / (change + 0.001)) ** 2 + 7 * Math.max(0, i - 4)),
-      )
+      curveLimit = Math.min(curveLimit, Math.sqrt((0.88 / (change + 0.001)) ** 2 + 7 * Math.max(0, i - 4)))
       prior = h
     }
     a.curveLimit = curveLimit
@@ -130,7 +123,7 @@ function move(o, distance, dt) {
 
 export function traffic(data, random) {
   const graph = buildGraph(
-    data.roads.filter((r) => r.w >= 6),
+    data.roads.filter((r) => r.w >= 6 && !r.restricted),
     { snap: 1 },
   )
   // One-way dead ends outside the connected network would require respawning.
@@ -139,11 +132,8 @@ export function traffic(data, random) {
     roadGraph: graph,
     pathGraph: buildGraph(data.paths.filter((p) => p.s === 'c')),
   })
-  const junctions = buildJunctions({ paths: data.paths, roadGraph: graph, crossings }).filter(
-    (j) => j.signal,
-  )
-  for (const j of junctions)
-    for (const a of j.approaches) graph.edges[a.edge]['light' + a.dir] = { a, j }
+  const junctions = buildJunctions({ paths: data.paths, roadGraph: graph, crossings }).filter((j) => j.signal)
+  for (const j of junctions) for (const a of j.approaches) graph.edges[a.edge]['light' + a.dir] = { a, j }
   for (const e of roads) {
     const lanes = laneOffsets(e)
     e.lateral = lanes[e.oneway ? Math.floor(lanes.length / 2) : 0]
@@ -197,8 +187,8 @@ export function traffic(data, random) {
       actors.push(o)
     }
   }
-  // Grant one approach at a time through a junction. Keep ownership until
-  // the rear bumper clears it, including when turning back along the same edge.
+  // Hold a movement until the rear bumper clears the junction. Multiple
+  // straight movements can share a green. Conflicting turns remain exclusive.
   for (const node of graph.nodes) {
     // A shallow fork can share pavement several metres beyond the graph node.
     const bearings = node.edges.map((i) => {
@@ -207,7 +197,7 @@ export function traffic(data, random) {
       return Math.atan2(p.z - node.y, p.x - node.x)
     })
     node.tight = bearings.length === 2 && Math.cos(bearings[1] - bearings[0]) > -0.25
-    node.clearance = bearings.some((v, i) => bearings.slice(i + 1).some((u) => Math.cos(u - v) > 0.97))
+    node.clearance = bearings.some((v, i) => bearings.slice(i + 1).some((u) => Math.cos(u - v) > 0.93))
       ? 21
       : bearings.some((v, i) => bearings.slice(i + 1).some((u) => Math.cos(u - v) > 0.72))
         ? 15
@@ -227,13 +217,68 @@ export function traffic(data, random) {
     }
   }
   const grants = new Map()
+  function admitted(car) {
+    return grants.get(car.node)?.some((move) => move.car === car)
+  }
+  // A divided street may have several crossings within one signal. Follow
+  // the actual planned route to its exit, including turns after a median.
+  function throughRoute(car, i, light) {
+    if (!light) return null
+    const { knots, extend } = car.path
+    let last = knots[i - 1]
+    const route = [last.e]
+    const limit = i + 80
+    for (; i < limit; i++) {
+      if (i >= knots.length) extend()
+      const k = knots[i]
+      if (k.e === last.e && k.dir === last.dir) continue
+      const exit = last.e.exits[last.dir].find((o) => o.e === k.e && o.dir === k.dir)
+      if (!(exit?.alignment > 0.97) || route.includes(k.e)) return null
+      route.push(k.e)
+      if (!light.j.internal.includes(k.e.id)) return route
+      last = k
+    }
+    return null
+  }
+  function compatible(a, b) {
+    if (!a.route || !b.route || a.light.j !== b.light.j || a.light.a.group !== b.light.a.group) return false
+    // Following and opposing traffic on the same alignment.
+    const n = a.route.length
+    if (
+      n === b.route.length &&
+      (a.route.every((e, i) => e === b.route[i]) || a.route.every((e, i) => e === b.route[n - 1 - i]))
+    )
+      return true
+    // Separate carriageways on a divided road: parallel and no shared
+    // junction node. Merges and crossings still need exclusive access.
+    const u = a.light.a,
+      v = b.light.a
+    if (u.hx * v.hx + u.hy * v.hy > -0.97) return false
+    return a.route
+      .slice(1)
+      .every((e) => b.route.slice(1).every((f) => e.a !== f.a && e.a !== f.b && e.b !== f.a && e.b !== f.b))
+  }
+  const stopLine = (light, car) => light.a.setback + (car.bus ? 5 : 2.5)
   function yieldAtNodes() {
-    for (const [gate, car] of grants) {
-      if (
-        car.node !== gate &&
-        gate.nodes.every((n) => Math.hypot(car.x - n.x, car.z - n.y) > n.clearance + (car.bus ? 3 : 0))
-      )
-        grants.delete(gate)
+    for (const [gate, active] of grants) {
+      for (let i = active.length - 1; i >= 0; i--) {
+        const { car, light } = active[i]
+        // A follower can be granted green and still be queued upstream
+        // when the light changes. Release it so cross traffic can start.
+        const waiting =
+          light &&
+          light.j.lamps[light.a.group] !== 'g' &&
+          car.e['light' + car.dir] === light &&
+          car.e.len - car.s >= stopLine(light, car) - 0.2 &&
+          car.speedNow < 0.5
+        if (
+          waiting ||
+          (car.node !== gate &&
+            gate.nodes.every((n) => Math.hypot(car.x - n.x, car.z - n.y) > n.clearance + (car.bus ? 3 : 0)))
+        )
+          active.splice(i, 1)
+      }
+      if (!active.length) grants.delete(gate)
     }
     const arrivals = []
     for (const car of actors) {
@@ -243,14 +288,15 @@ export function traffic(data, random) {
           last = car.path.knots[i - 1]
         if (k.e === last.e && k.dir === last.dir) continue
         const node = graph.nodes[last.dir === 1 ? last.e.b : last.e.a]
-        if (node.edges.length === 2 && !node.tight && last.e !== k.e) continue
+        const light = last.e['light' + last.dir]
+        if (!light && node.edges.length === 2 && !node.tight && last.e !== k.e) continue
         const dist = i - 1 - car.path.progress - k.s
         if (dist < 0) continue
         car.node = node.gate
-        car.stop = dist - node.clearance - (car.bus ? 3 : 0)
-        const light = last.e['light' + last.dir]
+        const line = light ? dist - stopLine(light, car) : Infinity
+        car.stop = Math.min(line, dist - node.clearance - (car.bus ? 3 : 0))
         // Do not enter a blocked exit. Let another approach clear the junction.
-        const inside = grants.get(car.node) === car
+        const inside = admitted(car)
         const hasRoom =
           inside ||
           car.stop < 0 ||
@@ -262,16 +308,23 @@ export function traffic(data, random) {
               other.speedNow < 1,
           )
         if (
+          !inside &&
           hasRoom &&
-          dist < node.clearance + 14 &&
-          (!light || light.j.lamps[light.a.group] === 'g' || car.stop < 0)
-        )
-          arrivals.push(car)
+          car.stop < 14 &&
+          (!light || light.j.lamps[light.a.group] === 'g' || line < -0.2)
+        ) {
+          arrivals.push({ car, light, route: throughRoute(car, i, light) })
+        }
         break
       }
     }
-    arrivals.sort((a, b) => a.stop - b.stop)
-    for (const car of arrivals) if (!grants.has(car.node)) grants.set(car.node, car)
+    arrivals.sort((a, b) => a.car.stop - b.car.stop)
+    for (const move of arrivals) {
+      const gate = move.car.node
+      const active = grants.get(gate)
+      if (!active) grants.set(gate, [move])
+      else if (active.every((other) => compatible(move, other))) active.push(move)
+    }
   }
   function step(dt) {
     yieldAtNodes()
@@ -283,17 +336,17 @@ export function traffic(data, random) {
     // vehicles already approaching that entry so neither has to snap to a stop.
     for (const o of actors) {
       o.e.queue[o.dir].push(o)
-      if (o.e.len - o.s < 24 && (!o.node || grants.get(o.node) === o)) {
+      if (o.e.len - o.s < 24 && (!o.node || admitted(o))) {
         const next = o.path.knots.find((k, i) => i >= 2 && (k.e !== o.e || k.dir !== o.dir))
         if (next) next.e.queue[next.dir].push({ s: o.s - o.e.len, bus: o.bus, source: o })
       }
     }
     for (const o of actors) {
-      let gap = o.node && grants.get(o.node) !== o ? o.stop : Infinity
+      let gap = o.node && !admitted(o) ? o.stop : Infinity
       const check = (e, dir, s) => {
         const signal = e['light' + dir]
         if (signal && signal.j.lamps[signal.a.group] !== 'g') {
-          const stop = e.len - signal.a.setback - s - (o.bus ? 5 : 2.5)
+          const stop = e.len - s - stopLine(signal, o)
           if (stop >= -0.2) gap = Math.min(gap, stop)
         }
         for (const other of e.queue[dir]) {
@@ -311,11 +364,7 @@ export function traffic(data, random) {
           prev = k
         }
       }
-      const desired = Math.min(
-        o.speed * (ROAD_SPEED[o.e.k] || 6),
-        o.limit,
-        Math.sqrt(9 * Math.max(0, gap)),
-      )
+      const desired = Math.min(o.speed * (ROAD_SPEED[o.e.k] || 6), o.limit, Math.sqrt(9 * Math.max(0, gap)))
       o.speedNow = Math.max(0, Math.min(o.speedNow + dt * 2.8, Math.max(desired, o.speedNow - dt * 6)))
     }
     for (const o of actors) move(o, o.speedNow * dt, dt)

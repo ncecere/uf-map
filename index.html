@@ -4,29 +4,33 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
-    <title>UF Campus Map · Gainesville</title>
+    <title>Gainesville, Florida · 3D Map</title>
   </head>
   <body>
-    <canvas id="map" aria-label="Interactive 3D map of the University of Florida"></canvas>
+    <canvas id="map" aria-label="Interactive 3D map of Gainesville, Florida"></canvas>
+    <canvas id="outlines" hidden aria-hidden="true"></canvas>
+    <button class="card" id="outlineKey" hidden aria-label="Close building footprint comparison">
+      <span>Base map</span><span>County</span><span>Aerial</span> ×
+    </button>
     <div id="extras"></div>
     <div id="labels"></div>
     <button class="card" id="back" hidden></button>
     <div class="card" id="trip" hidden>
       <span></span><button id="useLocation" hidden>My location</button><button aria-label="Cancel directions">×</button>
     </div>
-    <canvas class="card" id="inset" aria-label="Campus overview. Click to pan." hidden></canvas>
+    <canvas class="card" id="inset" aria-label="Map overview. Click to pan." hidden></canvas>
     <header>
       <div class="card brand">
-        <img src="/uf-logo.png" width="272" height="50" alt="University of Florida" />
+        <b><i data-lucide="map-pin"></i>Gainesville</b>
       </div>
       <div class="card search">
         <i data-lucide="search"></i
-        ><input type="search" placeholder="Search campus map" aria-label="Search campus" /><kbd>/</kbd>
+        ><input type="search" placeholder="Search Gainesville" aria-label="Search Gainesville" /><kbd>/</kbd>
       </div>
       <div class="card" id="results" hidden></div>
     </header>
     <div id="tools">
-      <button class="card" id="sound" aria-label="Campus sound" aria-pressed="true">
+      <button class="card" id="sound" aria-label="Map sound" aria-pressed="true">
         <i data-lucide="volume-2"></i><i data-lucide="volume-x"></i>
       </button>
       <button class="card" id="clock" aria-label="Time of day" aria-expanded="false">
@@ -55,11 +59,26 @@
       <label>Volume<input id="volume" type="range" min="0" max="100" value="50" /></label>
       <label>Landmark labels<input type="checkbox" checked id="names" /></label
       ><label>Trees<input type="checkbox" checked id="trees" /></label
-      ><label>Campus activity<input type="checkbox" checked id="activity" /></label>
+      ><label>Map activity<input type="checkbox" checked id="activity" /></label>
       <label>Minimap<input type="checkbox" id="mini" /></label>
+      <details id="compare">
+        <summary>Compare this area</summary>
+        <label>Building outlines (2D)<input type="checkbox" id="footprints" /></label>
+        <a id="referenceOsm" target="_blank" rel="noopener noreferrer">OpenStreetMap ↗</a>
+        <a id="referenceAerial" target="_blank" rel="noopener noreferrer">Google satellite ↗</a>
+        <a id="referenceStreet" target="_blank" rel="noopener noreferrer">Street View ↗</a>
+        <small>Opens the center of this view in a new tab.</small>
+      </details>
       <label>Game day<input type="checkbox" id="game" /></label>
-      <button id="locate">Find my location</button><button id="overview">Campus overview</button
-      ><button id="share">Share view</button><button id="passport">Campus passport</button>
+      <button id="locate">Find my location</button><button id="downtown">Downtown Gainesville</button>
+      <button id="depot">Depot Park &amp; Power District</button>
+      <button id="sixteenth">Tom Petty Park &amp; NE 16th</button>
+      <button id="duckpond">Duckpond</button>
+      <button id="east">East Gainesville</button>
+      <button id="innovation">Innovation Square</button>
+      <button id="campus">UF campus</button>
+      <button id="overview">Full map</button
+      ><button id="share">Share view</button><button id="passport">Gainesville passport</button>
     </div>
     <div id="navigation">
       <button class="card" id="north" aria-label="Face north" title="Face north">
@@ -80,15 +99,17 @@
     <nav class="card">
       <button id="places"><i data-lucide="map-pin"></i>Landmarks</button
       ><button id="saved"><i data-lucide="bookmark"></i>Saved</button
-      ><button id="tour"><i data-lucide="circle-play"></i>Campus tour</button>
+      ><button id="tour"><i data-lucide="circle-play"></i>Tours</button>
     </nav>
     <section class="card" hidden></section>
     <footer>
       <div id="scale"></div>
       Unofficial · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> ·
-      <a href="https://campusmap.ufl.edu/">Official UF map</a>
+      <a href="https://www.gainesvillefl.gov/">City of Gainesville</a> ·
+      <a href="https://www.arcgis.com/home/item.html?id=0644bc098bc745ffa696c810af9af249" title="Esri Community Maps Contributors, adapted under CC BY 4.0">County footprints</a> ·
+      <a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/" title="Canopy height adapted from WRI and Meta CHMv2 (2026), CC BY 4.0. Source imagery © 2016 Vantor">WRI &amp; Meta</a>
     </footer>
-    <div id="loading">Building campus…</div>
+    <div id="loading">Building map…</div>
     <script type="module" src="/main.js"></script>
   </body>
 </html>

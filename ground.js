@@ -1,32 +1,53 @@
-import { GridIndex, ringBBox } from './network/grid.js'
-import { margin, width as worldWidth, depth as worldDepth } from './world.js'
+import { innovationGround } from './innovation.js'
+import { civicGround } from './civic-center.js'
+import { civicDetails } from './civic.js'
+import { overpass } from './overpass.js'
+import { diamonds, sportLines, fieldPlan } from './sports.js'
+import { hubParking, markedParking } from './parking.js'
+import { GridIndex, ringBBox, pointInRings } from './network/grid.js'
+import {
+  inCampus,
+  mapNorth,
+  mapSouth,
+  margin,
+  mapWidth,
+  mapDepth,
+  width as worldWidth,
+  depth as worldDepth,
+} from './world.js'
 import { lanesOf } from './network/route.js'
 import { diorama } from './diorama'
 import * as T from 'three'
 export function ground(scene, data, tree, box, random) {
   const canvas = document.createElement('canvas')
-  canvas.width = 2 * worldWidth
-  canvas.height = 2 * worldDepth
+  // Keep the overview texture within the original memory budget on mobile.
+  const density = Math.min(2, 7900 / worldWidth)
+  canvas.width = Math.round(density * worldWidth)
+  canvas.height = Math.round(density * worldDepth)
   const g = canvas.getContext('2d', { willReadFrequently: true })
   // Preserve source paint order while only looking up nearby inset features.
   const indexes = new Map()
   for (const items of [data.areas, data.buildings, data.roads, data.paths, data.streams]) {
     const grid = new GridIndex(128)
-    for (const item of items)
-      grid.insert(ringBBox(typeof item.p[0] === 'number' ? item.p : item.p[0]), item)
+    for (const item of items) grid.insert(ringBBox(typeof item.p[0] === 'number' ? item.p : item.p[0]), item)
     indexes.set(items, grid)
   }
+  const insetSize = 384
   function paint(g, scale, x0, z0) {
     const nearby = (items) =>
-      scale === 2 ? items : indexes.get(items).query(x0 - 24, z0 - 24, x0 + 280, z0 + 280)
-    g.setTransform(scale, 0, 0, scale, -scale * x0, -scale * z0)
+      scale <= 2
+        ? items
+        : indexes.get(items).query(x0 - 24, z0 - 24, x0 + insetSize + 24, z0 + insetSize + 24)
+    const sy = scale <= 2 ? canvas.height / worldDepth : scale
+    g.setTransform(scale, 0, 0, sy, -scale * x0, -sy * z0)
     g.setLineDash([])
     g.lineJoin = g.lineCap = 'round'
     const paths = nearby(data.paths),
-      roads = nearby(data.roads)
+      allRoads = nearby(data.roads),
+      roads = allRoads.filter((r) => !r.lot && !(r.k === 'aisle' && !inCampus(r.p[0], r.p[1])))
 
     g.fillStyle = '#a5ce78'
-    g.fillRect(-margin, -margin, worldWidth, worldDepth)
+    g.fillRect(-margin, mapNorth - margin, worldWidth, worldDepth)
     function path(p, close = false) {
       g.moveTo(p[0], p[1])
       for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1])
@@ -39,6 +60,15 @@ export function ground(scene, data, tree, box, random) {
       g.fill('evenodd')
     }
     const colors = {
+      industrial: '#c1bdb0',
+      play: '#95af59',
+      paving: '#d5cdba',
+      brickPlaza: '#c28a75',
+      court: '#829587',
+      school: '#a4c676',
+      grounds: '#a6c878',
+      cemetery: '#97bf70',
+      yard: '#b6b5af',
       golf: '#88b961',
       fairway: '#a7d374',
       green: '#b6df88',
@@ -56,13 +86,56 @@ export function ground(scene, data, tree, box, random) {
       wetland: '#70ad76',
       grass: '#b3d87d',
       track: '#de8060',
+      running: '#676e72',
       sand: '#f2deb7',
       park: '#99cd70',
       fountain: '#58cdd9',
       garden: '#8bc663',
     }
-    for (const a of nearby(data.areas)) {
-      fill(a, colors[a.k] || '#a6ce79')
+    const markings = []
+    for (const area of nearby(data.areas)) {
+      const a = fieldPlan(area)
+      fill(
+        a,
+        a.k === 'parking' && !inCampus(a.p[0][0], a.p[0][1])
+          ? '#777e83'
+          : a.parkWater
+            ? '#488f86'
+            : colors[a.k] || '#a6ce79',
+      )
+      if (a.n === 'Duckpond') {
+        fill(a, '#4c897b')
+        g.strokeStyle = '#b2a78b'
+        g.lineWidth = 1.35
+        g.stroke()
+      }
+      if (a.k === 'running' && a.surface) fill(a, a.surface)
+      if (a.k === 'pool' && (a.n === 'Northeast Pool' || (a.p[0][0] === 366.6 && a.p[0][1] === -789.5))) {
+        g.save()
+        g.clip()
+        const ne = a.n === 'Northeast Pool'
+        g.fillStyle = '#267891'
+        for (let i = 0; i < 8; i++)
+          g.fillRect(ne ? 6404 : 367, (ne ? -830 : -784) + i * (ne ? 2.9 : 2.5), 49, 0.31)
+        g.restore()
+      }
+      if (a.way === 474067248 || a.way === 1424248178) {
+        g.save()
+        g.clip()
+        const stadium = a.way === 474067248
+        g.translate(stadium ? 6584 : 3134, stadium ? -815.8 : -1561.4)
+        if (!stadium) g.rotate(-0.96)
+        g.strokeStyle = '#f9f5df'
+        g.lineWidth = scale > 2 ? 0.19 : 0.51
+        g.strokeRect(-24.4, -54.86, 48.8, 109.72)
+        g.fillStyle = '#fffce4'
+        for (let i = -10; i <= 10; i++) g.fillRect(-24.4, i * 4.572, 48.8, g.lineWidth)
+        for (let i = -49; i < 50; i++)
+          for (const side of [-1, 1]) g.fillRect(side * 8.1, i * 0.9144, 0.56, 0.17)
+        g.restore()
+        continue
+      }
+      if (a.n === 'Percy Beard Track') fill(a, '#765f59')
       if (a.k === 'water' || a.k === 'pool') {
         g.save()
         g.clip('evenodd')
@@ -83,6 +156,22 @@ export function ground(scene, data, tree, box, random) {
         g.fillStyle = a.k === 'farm' ? '#8a994f' : '#ffffff19'
         for (let j = -300; j < 300; j += 2 * w) g.fillRect(j, -300, w, 600)
         g.restore()
+      }
+      if (
+        a.track ||
+        a.diamond ||
+        diamonds[a.way] ||
+        (a.k === 'pitch' &&
+          a.p[0].length === 8 &&
+          ['soccer', 'tennis', 'pickleball', 'basketball'].includes(a.sport))
+      ) {
+        if (a.sport === 'tennis' || a.sport === 'basketball' || a.sport === 'pickleball') {
+          g.fillStyle =
+            a.surface || (a.sport === 'pickleball' ? '#578783' : a.sport === 'tennis' ? '#528da9' : '#c8896b')
+          g.fill()
+        }
+        markings.push(a)
+        continue
       }
       if (a.k === 'pitch') {
         g.strokeStyle = '#fffde4'
@@ -116,19 +205,13 @@ export function ground(scene, data, tree, box, random) {
           for (const u of [0, base]) for (const v of [0, base]) g.fillRect(u - 0.5, v - 0.5, 1, 1)
           g.restore()
         }
-        if (['tennis', 'pickleball'].includes(a.sport) || a.sport === 'basketball') {
-          g.fillStyle = a.sport === 'tennis' ? '#579aba' : '#da9872'
-          g.fill()
-          g.save()
-          g.clip()
-          let [x, z, X, Z] = a.p[0],
-            angle = Math.atan2(Z - z, X - x)
-          g.translate(x, z)
-          g.rotate(angle)
-          for (let i = -48; i <= 48; i += 12) g.strokeRect(i, -48, 12, 96)
-          g.restore()
-        }
       }
+    }
+    // Multi-use fields overlap. Paint all turf before any chalk or clay.
+    for (const a of markings) {
+      g.beginPath()
+      a.p.forEach((p) => path(p, true))
+      sportLines(g, a, scale)
     }
     g.lineCap = g.lineJoin = 'round'
     function lines(items, color, width, dash = []) {
@@ -142,10 +225,48 @@ export function ground(scene, data, tree, box, random) {
       }
     }
     lines(nearby(data.streams), '#55bfc7', () => 3)
+    // Turf and the curved rubber strip below the play equipment.
+    lines(
+      [{ p: [5070, 1103, 5067, 1096, 5061, 1090, 5059, 1081, 5062, 1075, 5069, 1071] }],
+      '#226ba1',
+      () => 1.9,
+    )
     const walks = paths.filter((a) => a.s !== 'c')
-    lines(walks, '#8fa16b', () => 2.77)
-    lines(walks, '#fff4da', () => 2.48)
-    lines(walks, '#e1d9c8', () => 2.18)
+    lines(walks, '#8fa16b', (a) => (a.w || 2.18) + 0.59)
+    lines(walks, '#fff4da', (a) => (a.w || 2.18) + 0.3)
+    lines(walks, '#e1d9c8', (a) => a.w || 2.18)
+    lines(
+      walks.filter((a) => a.surface === 'brick'),
+      '#b9816e',
+      (a) => a.w || 2.18,
+    )
+    lines(
+      walks.filter((a) => a.surface === 'trail'),
+      '#8d9382',
+      (a) => a.w || 2.18,
+    )
+    for (const [x, z, r] of [
+      [4821, 1133, 10],
+      [4864, 1160, 5],
+      [4900, 1190, 12],
+      [5125, 1194, 7],
+      [4983, 1096, 6],
+    ]) {
+      g.beginPath()
+      g.arc(x, z, r, 0, 2 * Math.PI)
+      g.fillStyle = '#e6d5b9'
+      g.fill()
+      g.lineWidth = 0.5
+      g.strokeStyle = '#cead8d'
+      g.stroke()
+    }
+    // Interior aisles share their lot's paving, without a raised sidewalk
+    // cutting off the first metre of every stall.
+    lines(
+      allRoads.filter((r) => r.lot || (r.k === 'aisle' && !inCampus(r.p[0], r.p[1]))),
+      '#777e83',
+      (r) => r.w + 1,
+    )
     lines(roads, '#a1a78b', (a) => a.w + 3.35)
     lines(roads, '#e6ded1', (a) => a.w + 3)
     g.lineCap = 'butt'
@@ -166,7 +287,12 @@ export function ground(scene, data, tree, box, random) {
     lines(roads, '#767e88', (a) => Math.max(0.5, a.w - 1.15))
     g.lineCap = 'butt'
     lines(
-      roads.filter((a) => !a.ow && a.w >= 7),
+      roads.filter((a) => a.surface === 'brick'),
+      '#986f60',
+      (a) => a.w - 0.42,
+    )
+    lines(
+      roads.filter((a) => !a.ow && a.w >= 7 && a.surface !== 'brick'),
       '#ffda83',
       () => (scale > 2 ? 0.21 : 0.43),
       [3.4, 4.1],
@@ -215,7 +341,7 @@ export function ground(scene, data, tree, box, random) {
     }
     g.restore()
   }
-  paint(g, 2, -margin, -margin)
+  paint(g, canvas.width / worldWidth, -margin, mapNorth - margin)
   const texture = new T.CanvasTexture(canvas)
   texture.colorSpace = T.SRGBColorSpace
   texture.anisotropy = 4
@@ -224,23 +350,28 @@ export function ground(scene, data, tree, box, random) {
     new T.MeshLambertMaterial({ map: texture }),
   )
   base.rotation.x = -Math.PI / 2
-  base.position.set(1838.5, 0, 1216.5)
+  base.position.set(mapWidth / 2, 0, mapNorth + mapDepth / 2)
   base.receiveShadow = true
   scene.add(base)
   diorama(scene)
   const mask = document.createElement('canvas')
-  mask.width = 3677
-  mask.height = 2433
+  mask.width = mapWidth
+  mask.height = mapDepth
   const ctx = mask.getContext('2d')
-  ctx.drawImage(canvas, -margin, -margin, worldWidth, worldDepth)
-  for (const a of [...data.buildings, ...data.stadiums, ...data.areas.filter((a) => a.k === 'pitch')]) {
+  ctx.translate(0, -mapNorth)
+  ctx.drawImage(canvas, -margin, mapNorth - margin, worldWidth, worldDepth)
+  for (const a of [
+    ...data.buildings,
+    ...data.stadiums,
+    ...data.areas.filter((a) => a.k === 'pitch' || a.k === 'track' || a.track),
+  ]) {
     ctx.beginPath()
     for (const p of a.p) {
       ctx.moveTo(p[0], p[1])
       for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1])
       ctx.closePath()
     }
-    ctx.lineWidth = 6
+    ctx.lineWidth = a.k === 'pitch' || a.k === 'track' || a.track ? 16 : 6
     ctx.fill()
     ctx.stroke()
   }
@@ -269,10 +400,15 @@ export function ground(scene, data, tree, box, random) {
     const m = cam.matrixWorld.elements
     const x = m[12] - m[8] * 4100,
       z = m[14] - m[10] * 4100
-    blend.value = T.MathUtils.smoothstep(innerHeight / (cam.top - cam.bottom), 2.5, 5)
+    blend.value = T.MathUtils.smoothstep(innerHeight / (cam.top - cam.bottom), 1.65, 2.8)
     if (blend.value && Math.max(Math.abs(x - center.x), Math.abs(z - center.y)) > 36) {
       center.set(Math.round(x), Math.round(z))
-      paint(inset.getContext('2d'), 8, center.x - 128, center.y - 128)
+      paint(
+        inset.getContext('2d'),
+        inset.width / insetSize,
+        center.x - insetSize / 2,
+        center.y - insetSize / 2,
+      )
       detail.needsUpdate = true
     }
     if (document.getElementById('activity').checked) time.value = performance.now() * 0.001
@@ -296,8 +432,8 @@ export function ground(scene, data, tree, box, random) {
         '#include <map_fragment>',
         `
       #include <map_fragment>
-      vec2 pos=vec2(vMapUv.x,1.-vMapUv.y)*vec2(${worldWidth}.,${worldDepth}.)-${margin}.;
-      vec2 delta=(pos-focusXZ)/256.;
+      vec2 pos=vec2(vMapUv.x,1.-vMapUv.y)*vec2(${worldWidth}.,${worldDepth}.)+vec2(${-margin}.,${mapNorth - margin}.);
+      vec2 delta=(pos-focusXZ)/${insetSize}.;
       float mixIn=insetBlend*(1.-smoothstep(.36,.495,max(abs(delta.x),abs(delta.y))));
       vec3 surface=mix(diffuseColor.rgb, texture2D(insetMap,.5+delta*vec2(1.,-1.)).rgb,mixIn);
       float fine=grainAt(pos/18.);
@@ -305,7 +441,7 @@ export function ground(scene, data, tree, box, random) {
       float patches=grainAt(pos/1320.);
       float turf=smoothstep(.05,.16,surface.g-max(surface.r,surface.b));
       float asphalt=(1.-smoothstep(.22,.46,surface.r))*step(surface.g,surface.b);
-      float water=smoothstep(.15,.33,surface.b-surface.r)*step(surface.r+.2,surface.g);
+      float water=smoothstep(.1,.22,surface.b-surface.r)*step(surface.r+.16,surface.g);
       float mow=sin(dot(pos,vec2(.46,.14))+.3*patches);
       float shade=1.+fine*.43+grit*.19+patches*.17;
       shade+=turf*(grit*.53+patches*.63+clamp(3.*mow,-1.,1.)*.034+grainAt(pos/340.)*.35);
@@ -316,21 +452,84 @@ export function ground(scene, data, tree, box, random) {
     `,
       )
   }
-  const pixels = ctx.getImageData(0, 0, 3677, 2433).data
-  for (let z = 5; z < 2433; z += 11)
-    for (let x = 5; x < 3677; x += 11) {
-      const X = x + Math.floor(random() * 10),
-        Z = z + Math.floor(random() * 10)
-      const i = (Z * 3677 + X) * 4
-      if (
-        pixels[i + 1] > pixels[i] + 28 &&
-        pixels[i + 1] > pixels[i + 2] + 40 &&
-        random() < (pixels[i] < 145 ? 0.9 : 0.43)
-      )
-        tree(X, Z)
-    }
-  for (let i = 0; i < data.trees.length; i += 2) tree(data.trees[i], data.trees[i + 1])
+  const pixels = ctx.getImageData(0, 0, mapWidth, mapDepth).data
+  // City canopy samples must also clear the painted roads and building margins.
+  for (let i = 0; i < data.canopy.length; i += 3) {
+    const x = data.canopy[i],
+      z = data.canopy[i + 1]
+    const offset = ((z - mapNorth) * mapWidth + x) * 4
+    if (pixels[offset + 1] > pixels[offset] + 20 && pixels[offset + 1] > pixels[offset + 2] + 35)
+      tree(x, z, data.canopy[i + 2], true)
+  }
+  for (let i = 0; i < data.trees.length; i += 2) {
+    const x = data.trees[i],
+      z = data.trees[i + 1]
+    if (
+      !inCampus(x, z) &&
+      indexes
+        .get(data.buildings)
+        .query(x, z, x, z)
+        .some((b) => pointInRings(x, z, b.p))
+    )
+      continue
+    const h = data.treeHeights[i / 2 - data.campusTreeCount]
+    tree(x, z, h == null ? 1 : Math.min(1.28, 0.54 + h * 0.04))
+  }
+  hubParking(box)
+  markedParking(box)
+  civicGround(tree, box)
+  innovationGround(tree)
+  overpass(box)
+  civicDetails(box, data.areas)
+  for (const [x, z, r] of [
+    // Tree pits interrupt the paving around the Hippodrome and Sun Center.
+    [4868, 548, 0.83],
+    [4875, 574, 0.7],
+    [4904, 584, 0.97],
+    [4907, 563, 0.66],
+    [4908, 546, 0.55],
+    [4866, 587, 0.6],
+    [4880, 492, 0.62],
+    [4880, 514, 0.55],
+    [4898, 501, 0.67],
+    [4898, 488, 0.71],
+    [4898, 519, 0.64],
+    [4931, 459, 0.92],
+    [4959, 459, 0.75],
+    [4980, 459, 0.76],
+    [5020, 459, 0.79],
+    [4966, 548, 0.73],
+    [4965, 574, 0.92],
+    [4966, 634, 0.86],
+    [4832, 585, 0.81],
+    [4802, 600, 0.59],
+    [4833, 611, 0.83],
+    [5139, -1296.6, 0.94],
+    [5157, -1296.6, 0.96],
+    [5182, -1296.6, 1.07],
+    [5121, -1281, 0.78],
+    [5121, -1303, 0.72],
+    [5203, -1298, 0.77],
+    [4065, 544, 0.95],
+    [4105, 493, 0.88],
+    [4124, 496, 0.84],
+    [4165, 513, 0.85],
+    [4195, 489, 1],
+    [4196, 535, 1.1],
+    [4174, 557, 1.1],
+    [4092, 516, 0.83],
+    [4115, 536, 0.84],
+    [3987, 561, 0.42],
+    [3960, 564, 0.51],
+    [3972, 565, 0.42],
+    [3999, 564, 0.39],
+    [4020, 564, 0.43],
+    [4052, 564, 0.47],
+  ])
+    tree(x, z, r)
   for (const r of data.roads) {
+    if (r.lot || (r.k === 'aisle' && r.p[0] > 4080 && r.p[0] < 4218 && r.p[1] > 476 && r.p[1] < 582)) continue
+    if (r.k === 'aisle' && r.p[0] > 5120 && r.p[0] < 5205 && r.p[1] > -1320 && r.p[1] < -1274) continue
     if (r.w < 6 && r.k !== 'aisle') continue
     for (let i = 2; i < r.p.length; i += 2) {
       const [x, z, X, Z] = r.p.slice(i - 2, i + 2),
@@ -346,8 +545,16 @@ export function ground(scene, data, tree, box, random) {
               for (let v = -2.25; v <= 2.25; v += 0.75) {
                 const px = Math.floor(cx + u * Math.cos(a) - v * Math.sin(a))
                 const pz = Math.floor(cz + u * Math.sin(a) + v * Math.cos(a))
-                const pixel = 4 * (pz * 3677 + px)
-                if (px < 0 || px >= 3677 || pixels[pixel] !== 173 || pixels[pixel + 1] !== 179) {
+                const pixel = 4 * ((pz - mapNorth) * mapWidth + px)
+                if (
+                  px < 0 ||
+                  px >= mapWidth ||
+                  pz < mapNorth ||
+                  pz >= mapSouth ||
+                  (inCampus(px, pz)
+                    ? pixels[pixel] !== 173 || pixels[pixel + 1] !== 179
+                    : pixels[pixel] !== 119 || pixels[pixel + 1] !== 126)
+                ) {
                   paved = false
                   break
                 }

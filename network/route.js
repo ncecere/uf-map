@@ -198,8 +198,8 @@ export function buildPathGraph(data, opts = {}) {
   const linkMax = opts.linkMax ?? 28;
   const blocked = makeBlocked(data);
   const ways = [];
-  for (const p of data.paths) if (p.p.length >= 4) ways.push(p);
-  for (const r of data.roads) if (WALK_ROADS[r.k] && r.p.length >= 4) ways.push({ k: 'road', rk: r.k, w: r.w, p: r.p, n: r.n, br: r.br, src: r });
+  for (const p of data.paths) if (!p.restricted && p.p.length >= 4) ways.push(p);
+  for (const r of data.roads) if (!r.restricted && WALK_ROADS[r.k] && r.p.length >= 4) ways.push({ k: 'road', rk: r.k, w: r.w, p: r.p, n: r.n, br: r.br, src: r });
   for (const a of data.areas) {
     if (a.k !== 'plaza') continue;
     for (const ring of a.p) if (ring.length >= 6) ways.push({ k: 'plaza', p: ring.concat(ring[0], ring[1]), n: a.n, area: a });

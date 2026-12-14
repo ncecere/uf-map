@@ -30,6 +30,17 @@ export function fixtures(scene, box) {
   sign('BEN HILL GRIFFIN STADIUM', 2503, 22.8, 633.25, 60, 2.55, 0, '#0021A5', '#ffeacb')
   sign('THE SWAMP', 2503, 44, 393.65, 40, 11, 0, '#0021A5', '#FA4616')
   sign('FLORIDA GATORS', 2503, 35, 608.42, 40, 11, Math.PI, '#0021A5', '#fff3d4')
+  sign('SOUTH MAIN STATION',4808,1.52,896.48,4.35,0.73,Math.PI,'#f0efe9','#292e32')
+  sign('THE LYNX',4805.26,1.82,897.62,1.26,0.48,-Math.PI/2,'#f0efe9','#292e32')
+  sign('BOOKSTORE',4805.23,0.69,904.25,4.73,0.48,-Math.PI/2,'#f0efe9','#292e32')
+  sign('Wawa',5975.31,5.25,325.1,4.31,0.87,Math.PI/2,'#f2df9e','#bd282c')
+  sign('WAFFLE HOUSE',5834.99,3.71,307,12.8,0.79,Math.PI/2,'#ffd241','#1e2026')
+  sign('Walgreens',6205.1,4.93,241.54,12,1.21,0,'#e5dccb','#b8152f')
+  sign('UF INNOVATE', 3982, 12.71, 487.18, 13.2, 1.36, Math.PI, '#d7dddc', '#1d4172')
+  sign('BO DIDDLEY PLAZA', 4930.6, 5.45, 309.5, 14.8, 1.75, 0, '#216773', '#ffe19c')
+  sign('SEAGLE BUILDING', 4416, 3.25, 264.92, 2.87, 0.38, 0, '#007d67', '#fff1d6')
+  sign('HIPPODROME', 4890.8, 5.8, 545.25, 3.8, 0.58, Math.PI, '#253441', '#fff0cf')
+  sign('CADE', 4783.1, 6.45, 1203.35, 6.1, 2.1, -2.94, '#e8e9e7', '#303e49')
   // Waiting areas outside the student union and a row of banners at the arena.
   for (const [x, z] of [
     [2628, 921],

@@ -39,7 +39,7 @@ function atlas() {
     g.rect(0, 0, 256, 256)
     g.clip()
     rect(0, 0, 256, 256, '#ffffff')
-    if ([1, 2, 3, 4, 5, 6, 11, 12].includes(k)) {
+    if ([1, 2, 3, 4, 5, 6, 11].includes(k)) {
       rect(0, 0, 256, 256, '#fffdf8')
       for (let row = 0; row < 32; row++)
         for (let col = -1; col < 12; col++) {
@@ -73,11 +73,40 @@ function atlas() {
         glass(4, 8, 248, 237, 3, 2, true)
         rect(0, 232, 256, 24, '#547182')
       }
-      if (k === 12) {
-        glass(46, 62, 164, 194, 2, 2)
-        rect(124, 114, 8, 142, '#253144')
-        rect(137, 162, 5, 29, '#f4d8a2')
+    }
+    // Kind 0 bypasses sampling. Use its atlas slot for the federal
+    // courthouse's interlocking concrete screen (kind 16).
+    if (k === 0) {
+      rect(0, 0, 256, 256, '#554f42')
+      for(let x=0;x<256;x+=64){
+        rect(x,0,7,256,'#ede9da')
+        for(let y=0;y<256;y+=32){
+          rect(x,y,46,6,'#e6e1d1')
+          rect(x+18,y+16,46,6,'#f5f3e6')
+          rect(x+39,y,7,13,'#e6e1d1')
+          rect(x+18,y+16,7,13,'#ece6d1')
+        }
       }
+    }
+    if (k === 12) {
+      glass(58, 51, 140, 140, 2, 1, true)
+      rect(49, 196, 158, 7, '#bfc2bf')
+    }
+    if (k === 15) {
+      for (let x = 0; x < 256; x += 16) rect(x, 0, 2, 256, '#c8cdca')
+      glass(9, 39, 238, 42, 5, 1, true)
+      rect(0, 238, 256, 18, '#a5b2b4')
+    }
+    if (k === 13) {
+      for (let y = 0; y < 256; y += 12) rect(0, y, 256, 2, '#d6d2c8')
+      rect(48, 48, 160, 144, '#416057')
+      glass(79, 46, 98, 148, 2, 3)
+      rect(69, 194, 118, 9, '#fff1d9')
+    }
+    if (k === 14) {
+      rect(0, 24, 256, 15, '#ceaf96')
+      glass(15, 61, 226, 156, 3, 1, true)
+      rect(15, 89, 226, 6, '#354557')
     }
     if (k === 7 || k === 8) {
       rect(0, 0, 256, 256, '#a19c96')
@@ -126,7 +155,7 @@ export function architecture() {
       #include <color_fragment>
       float kind=floor(vBay.z+.5);
       vec2 coord=vBay.xy;
-      vec2 tile=(vec2(mod(kind,4.),floor(kind/4.))+.012+fract(coord)*.976)*.25;
+      vec2 tile=(vec2(mod(kind,4.),floor(mod(kind,16.)/4.))+.012+fract(coord)*.976)*.25;
       vec4 finish=textureGrad(sheet,tile,dFdx(coord)*.244,dFdy(coord)*.244);
       if(kind>0.){
         float glass=clamp((1.-finish.a)*2.08,0.,1.);

@@ -3,6 +3,19 @@ import { pointInRings } from './network/grid.js'
 export function roofUnits(b, faces, points) {
   const units = []
   if (
+    !b.model &&
+    ![
+      'theatreBlock',
+      'civic',
+      'innovation',
+      'ghs',
+      'corner',
+      'hub',
+      'custom',
+      'works',
+      'plain',
+      'garage',
+    ].includes(b.form) &&
     (!b.slope || b.id === 4 || b.id === 85) &&
     b.a > 550 &&
     ![1, 2, 66, 110, 139, 677, 1733].includes(b.id)

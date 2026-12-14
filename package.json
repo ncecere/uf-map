@@ -1,12 +1,15 @@
 {
   "name": "uf-map",
   "version": "1.0.0",
-  "description": "Interactive isometric map of the University of Florida",
+  "description": "Interactive 3D map of Gainesville, Florida",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "refresh": "node sync.mjs && node roofs.mjs",
-    "test": "node check-geometry.mjs && node check-traffic.mjs && node check-routes.mjs && node check.mjs"
+    "refresh": "node sync.mjs && node roofs.mjs && npm run refresh:city",
+    "test": "node check-geometry.mjs && node check-traffic.mjs && node check-routes.mjs && node check.mjs",
+    "refresh:city": "node gainesville.mjs",
+    "asset:column": "sculta eval --strict --out assets/hippodrome-column.glb assets/hippodrome-column.sculta",
+    "asset:stack": "sculta eval --strict --out assets/kelly-stack.glb assets/kelly-stack.sculta"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +23,7 @@
   },
   "type": "module",
   "devDependencies": {
+    "lineclip": "^2.0.0",
     "playwright": "^1.66.0",
     "straight-skeleton": "^3.0.0",
     "vite": "^8.4.2"

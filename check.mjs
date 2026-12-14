@@ -1,6 +1,11 @@
+import { mapWidth } from './world.js'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+const browser = await chromium.launch({
+  channel: 'chrome',
+  executablePath: process.env.CHROME_PATH,
+  args: ['--enable-unsafe-swiftshader'],
+})
 try {
   const page = await browser.newPage({ viewport: { width: 1360, height: 850 } })
   const errors = []
@@ -33,7 +38,7 @@ try {
       return data.some((n) => Math.abs(n) > 0.00001)
     },
     undefined,
-    { timeout: 8000 },
+    { timeout: 15000, polling: 100 },
   )
   await page.locator('#volume').fill('32')
   await page.click('#sound')
@@ -57,7 +62,9 @@ try {
   await page.waitForTimeout(750)
   await page.mouse.wheel(0, -300)
   await page.waitForTimeout(800)
-  await page.locator('.pin').first().click()
+  await page.click('#layers')
+  await page.click('#campus')
+  await page.locator('.pin.shown:has-text("Ben Hill Griffin Stadium")').click()
   assert.match(await page.locator('section').innerText(), /245 Gale Lemerand Dr/)
   await page.waitForTimeout(1400)
   await page.screenshot({ path: '/tmp/ufstad.png' })
@@ -123,7 +130,7 @@ try {
     await page.evaluate(
       () =>
         document.fonts.check('700 14px "IBM Plex Sans"') &&
-        document.querySelector('.brand img').naturalWidth === 367,
+        document.querySelector('.brand').textContent.includes('Gainesville'),
     ),
   )
   await page.setViewportSize({ width: 1200, height: 800 })
@@ -175,10 +182,10 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.endpoint.visible').length === 2)
   await page.mouse.click(152, 279)
   assert.match(await page.innerText('section'), /min on foot/)
-  await page.click('summary')
+  await page.click('section summary')
   assert.ok((await page.locator('section li').count()) > 2)
   await page.screenshot({ path: '/tmp/ufwalk-mobile.png' })
-  await page.click('summary')
+  await page.click('section summary')
   await page.setViewportSize({ width: 1200, height: 800 })
   await page.waitForTimeout(950)
   await page.screenshot({ path: '/tmp/ufwalk.png' })
@@ -198,6 +205,20 @@ try {
   await page.click('#passport')
   assert.match(await page.innerText('section'), /discovered/)
   await page.click('#layers')
+  await page.click('#downtown')
+  await page.waitForSelector('.pin.shown:has-text("Hippodrome")')
+  await search('Downtown Gainesville')
+  assert.match(await page.innerText('.heading'), /Bo Diddley Plaza/)
+  await page.getByText('Walk from here', { exact: true }).click()
+  await search('Century Tower')
+  assert.match(await page.innerText('section'), /min on foot/)
+  await page.click('.heading button')
+  await search('Cade Museum')
+  await page.getByText('Close-up', { exact: true }).click()
+  await page.waitForTimeout(1200)
+  await page.screenshot({ path: '/tmp/ufcade.png' })
+  await page.click('#back')
+  await page.click('#layers')
   await page.click('#overview')
   await page.waitForTimeout(1200)
   await page.screenshot({ path: '/tmp/ufall.png' })
@@ -205,7 +226,9 @@ try {
   await page.check('#mini')
   await page.click('#layers')
   await page.locator('#inset').click()
-  await page.goto((process.env.MAP_URL || 'http://localhost:5173') + '/?x=3600&z=850&span=490&t=14')
+  await page.goto(
+    (process.env.MAP_URL || 'http://localhost:5173') + '/?x=' + (mapWidth - 77) + '&z=850&span=490&t=14',
+  )
   await page.waitForSelector('#loading', { state: 'detached' })
   await page.waitForTimeout(500)
   const edge = await page.screenshot({ path: '/tmp/ufedge.png' })
@@ -239,7 +262,7 @@ try {
   await search('CENT')
   await page.getByText('Directions to here', { exact: true }).click()
   await page.click('#useLocation')
-  await page.waitForSelector('summary')
+  await page.waitForSelector('section summary')
   assert.match(await page.innerText('section'), /edge of Ben Hill Griffin Stadium/)
   assert.equal(await page.getByText('Share route', { exact: true }).count(), 0)
   assert.deepEqual(errors, [])

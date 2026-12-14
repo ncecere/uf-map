@@ -2,7 +2,7 @@ import { gameDay } from './gameday'
 import { banks } from './monuments'
 import { dusk } from './materials'
 import * as T from 'three'
-export function landmarks(scene, box, quad, instance, claim, gators) {
+export function landmarks(scene, box, quad, instance, claim, gators, ufLogo) {
   const cream = '#fff1d4',
     blue = '#0021A5',
     orange = '#FA4616'
@@ -555,7 +555,7 @@ export function landmarks(scene, box, quad, instance, claim, gators) {
     const ctx = sign.getContext('2d')
     ctx.fillStyle = blue
     ctx.fillRect(0, 0, 512, 160)
-    ctx.drawImage(document.querySelector('.brand img'), 66, 45, 380, 70)
+    ctx.drawImage(ufLogo, 66, 45, 380, 70)
     const map = new T.CanvasTexture(sign)
     map.colorSpace = T.SRGBColorSpace
     const board = new T.Mesh(new T.PlaneGeometry(40, 12), new T.MeshBasicMaterial({ map }))

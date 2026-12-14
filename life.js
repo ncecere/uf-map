@@ -1,3 +1,4 @@
+import { deckHeight } from './overpass.js'
 import * as T from 'three'
 import { pedestrianGraph } from './walking.js'
 import { cumOf } from './network/route'
@@ -147,8 +148,9 @@ export function life(scene, data) {
         const c = Math.cos(a),
           s = Math.sin(a)
         const k = walk ? T.MathUtils.clamp(view.span / 245, 1, 1.82) : 1
+        const grade = walk && Math.abs(Math.cos(a)) > 0.7 ? 0 : deckHeight(x, z, walk ? null : o.e.road)
         function part(u, y, v, w, h, d, col, m = body) {
-          draw(m, x + k * (u * c - v * s), k * y, z + k * (v * c + u * s), k * w, k * h, k * d, col, a)
+          draw(m, x + k * (u * c - v * s), grade + k * y, z + k * (v * c + u * s), k * w, k * h, k * d, col, a)
         }
         if (distant) {
           if (walk) part(0, 0.95, 0, 0.55, 1.8, 0.58, color)
